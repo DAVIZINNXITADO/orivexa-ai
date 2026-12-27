@@ -28,6 +28,7 @@ var decodeOAuthState = (state) => {
 // server/_core/oauth.ts
 import { parse as parseCookieHeader2 } from "cookie";
 import { randomUUID as randomUUID2 } from "crypto";
+import axios2 from "axios";
 
 // server/_core/cookies.ts
 function getSessionCookieOptions(_req) {
@@ -90,6 +91,12 @@ var ENV = {
   },
   get oAuthServerUrl() {
     return process.env.MANUS_OAUTH_API_URL ?? "";
+  },
+  get googleClientId() {
+    return process.env.GOOGLE_CLIENT_ID ?? "";
+  },
+  get googleClientSecret() {
+    return process.env.GOOGLE_CLIENT_SECRET ?? "";
   },
   // Preserve the legacy hint when supplied; otherwise roles remain application data.
   get ownerOpenId() {
@@ -829,6 +836,43 @@ function clearOAuthState(res) {
 function loginFailed(res, reason) {
   res.redirect(302, `/?login_error=${reason}`);
 }
+function googleAuthorizationUrl(redirectUri, state) {
+  const params = new URLSearchParams({
+    client_id: ENV.googleClientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    access_type: "online",
+    prompt: "select_account"
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+}
+async function googleUserFromCode(code, redirectUri) {
+  const token = await axios2.post(
+    "https://oauth2.googleapis.com/token",
+    new URLSearchParams({
+      code,
+      client_id: ENV.googleClientId,
+      client_secret: ENV.googleClientSecret,
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code"
+    }).toString(),
+    { headers: { "content-type": "application/x-www-form-urlencoded" }, timeout: 15e3 }
+  );
+  if (!token.data.access_token) throw new Error("google token missing");
+  const profile = await axios2.get(
+    "https://openidconnect.googleapis.com/v1/userinfo",
+    { headers: { Authorization: `Bearer ${token.data.access_token}` }, timeout: 15e3 }
+  );
+  if (!profile.data.sub) throw new Error("google subject missing");
+  return {
+    openId: `google:${profile.data.sub}`,
+    name: profile.data.name ?? profile.data.email ?? "Google user",
+    email: profile.data.email,
+    loginMethod: "google"
+  };
+}
 function registerOAuthRoutes(app) {
   app.get("/api/oauth/start", async (req, res) => {
     const provider = getQueryParam(req, "provider");
@@ -839,6 +883,13 @@ function registerOAuthRoutes(app) {
     const redirectUri = `${publicOrigin(req)}/api/oauth/callback`;
     const nonce = randomUUID2();
     try {
+      if (provider === "google") {
+        if (!ENV.googleClientId || !ENV.googleClientSecret) throw new Error("google oauth is not configured");
+        const state = encodeOAuthState({ redirectUri, nonce, provider: "google" });
+        res.cookie(OAUTH_STATE_COOKIE, nonce, { path: "/", maxAge: 18e5, secure: true, sameSite: "none" });
+        res.redirect(302, googleAuthorizationUrl(redirectUri, state));
+        return;
+      }
       const redirectUrl = await sdk.startProviderLogin(provider, redirectUri, encodeOAuthState({ redirectUri, nonce }));
       res.cookie(OAUTH_STATE_COOKIE, nonce, { path: "/", maxAge: 18e5, secure: true, sameSite: "none" });
       res.redirect(302, redirectUrl);
@@ -872,6 +923,13 @@ function registerOAuthRoutes(app) {
     }
     clearOAuthState(res);
     try {
+      const decodedState = decodeOAuthState(state);
+      const redirectUri = decodedState.redirectUri;
+      if (decodedState.provider === "google") {
+        const userInfo2 = await googleUserFromCode(code, redirectUri);
+        await finishLogin(req, res, userInfo2);
+        return;
+      }
       const tokenResponse = await sdk.exchangeCodeForToken(code, state);
       const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
       if (!userInfo.openId) {

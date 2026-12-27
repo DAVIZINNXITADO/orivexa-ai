@@ -2,8 +2,10 @@ import { COOKIE_NAME, ONE_YEAR_MS, OAUTH_STATE_COOKIE, decodeOAuthState, encodeO
 import { parse as parseCookieHeader } from "cookie";
 import { randomUUID } from "crypto";
 import type { Express, Request, Response } from "express";
+import axios from "axios";
 import { getSessionCookieOptions } from "./cookies";
 import { classifyAuthError, sdk, type OAuthUser } from "./sdk";
+import { ENV } from "./env";
 
 function getQueryParam(req: Request, key: string): string | undefined {
   const value = req.query[key];
@@ -49,6 +51,45 @@ function loginFailed(res: Response, reason: "access_denied" | "provider_disabled
   res.redirect(302, `/?login_error=${reason}`);
 }
 
+function googleAuthorizationUrl(redirectUri: string, state: string): string {
+  const params = new URLSearchParams({
+    client_id: ENV.googleClientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    access_type: "online",
+    prompt: "select_account",
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+}
+
+async function googleUserFromCode(code: string, redirectUri: string): Promise<OAuthUser> {
+  const token = await axios.post<{ access_token?: string }>(
+    "https://oauth2.googleapis.com/token",
+    new URLSearchParams({
+      code,
+      client_id: ENV.googleClientId,
+      client_secret: ENV.googleClientSecret,
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+    }).toString(),
+    { headers: { "content-type": "application/x-www-form-urlencoded" }, timeout: 15_000 },
+  );
+  if (!token.data.access_token) throw new Error("google token missing");
+  const profile = await axios.get<{ sub?: string; name?: string; email?: string }>(
+    "https://openidconnect.googleapis.com/v1/userinfo",
+    { headers: { Authorization: `Bearer ${token.data.access_token}` }, timeout: 15_000 },
+  );
+  if (!profile.data.sub) throw new Error("google subject missing");
+  return {
+    openId: `google:${profile.data.sub}`,
+    name: profile.data.name ?? profile.data.email ?? "Google user",
+    email: profile.data.email,
+    loginMethod: "google",
+  };
+}
+
 export function registerOAuthRoutes(app: Express) {
   // Google, Microsoft and GitHub: the app's own button navigates here and lands
   // on the provider, with the same state protection startLogin() sets up.
@@ -62,6 +103,13 @@ export function registerOAuthRoutes(app: Express) {
     const redirectUri = `${publicOrigin(req)}/api/oauth/callback`;
     const nonce = randomUUID();
     try {
+      if (provider === "google") {
+        if (!ENV.googleClientId || !ENV.googleClientSecret) throw new Error("google oauth is not configured");
+        const state = encodeOAuthState({ redirectUri, nonce, provider: "google" });
+        res.cookie(OAUTH_STATE_COOKIE, nonce, { path: "/", maxAge: 1_800_000, secure: true, sameSite: "none" });
+        res.redirect(302, googleAuthorizationUrl(redirectUri, state));
+        return;
+      }
       const redirectUrl = await sdk.startProviderLogin(provider, redirectUri, encodeOAuthState({ redirectUri, nonce }));
       // Not HttpOnly: startLogin() overwrites this cookie from the browser,
       // which script cannot do to an HttpOnly cookie. It outlives the provider
@@ -112,6 +160,13 @@ export function registerOAuthRoutes(app: Express) {
     clearOAuthState(res);
 
     try {
+      const decodedState = decodeOAuthState(state);
+      const redirectUri = decodedState.redirectUri;
+      if (decodedState.provider === "google") {
+        const userInfo = await googleUserFromCode(code, redirectUri);
+        await finishLogin(req, res, userInfo);
+        return;
+      }
       const tokenResponse = await sdk.exchangeCodeForToken(code, state);
       const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
 
