@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "buildCommand": "pnpm build:static",
+  "buildCommand": "pnpm build:static && pnpm build:vercel-api",
   "functions": {
-    "api/[...path].ts": {
+    "api/[...path].js": {
       "maxDuration": 300
     }
   }

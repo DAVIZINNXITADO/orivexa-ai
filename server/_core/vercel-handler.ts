@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createApiApp } from "../server/_core/api";
+import { createApiApp } from "./api";
 
 let apiApp: ReturnType<typeof createApiApp> | undefined;
 
