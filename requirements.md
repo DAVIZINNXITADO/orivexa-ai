@@ -7,28 +7,31 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 - Nome: Prontiva AI.
 - Slogan: "Sua criatividade, potencializada pela inteligência artificial."
 - Interface em português brasileiro.
-- Tema escuro como padrão, com estética SaaS premium em roxo, azul e preto.
+- Tema claro, branco/off-white, moderno e futurista, com bordas azuis, gradientes controlados e sombras discretas.
 - Layout responsivo, mobile-first, acessível e com animações suaves.
+- Endereço público principal: `https://prontiva-ai.pages.dev`; Vercel permanece apenas como infraestrutura técnica.
 
 ## Primeira versão funcional
-- Landing page com proposta de valor, busca, categorias, ferramentas populares, benefícios, planos, depoimentos demonstrativos identificados como exemplos e rodapé institucional.
+- Landing page com proposta de valor, busca, categorias, ferramentas populares, benefícios, planos, rodapé institucional e CTAs para conta.
 - Catálogo inicial com dez ferramentas: legendas para Instagram, ideias para vídeos, nomes para empresas, descrições de produtos, mensagens profissionais, textos, títulos, assistente, ideias de negócios e roteiros.
 - Cada ferramenta deve ter formulário, estados de carregamento/erro, área de resultado, copiar e gerar novamente.
-- Sem resultados fictícios apresentados como respostas reais: sem credencial de IA, informar que a ferramenta aguarda configuração.
-- Dashboard com menu lateral, busca, favoritos, histórico e indicador de créditos.
-- Autenticação segura, perfil, logout e recuperação conforme os provedores suportados pela plataforma.
+- A geração de IA deve usar o backend real, sem respostas fictícias e sem chaves no frontend.
+- Conta acessível em `/conta`, com entrada/criação via provedores OAuth habilitados pela plataforma, perfil autenticado e logout. O produto não promete senha própria quando essa modalidade não está configurada.
+- Dashboard com menu lateral, busca, favoritos, histórico e indicador de créditos permanece como próxima etapa de produto.
 - Planos Gratuito, Pro e Premium com limites configuráveis; pagamentos reais permanecem desativados até aprovação e credenciais.
 - Área administrativa com proteção real por permissões, usuários, consumo, limites, ferramentas, anúncios e estatísticas.
 - Persistência preparada para usuários, perfis, planos, assinaturas, ferramentas, gerações, créditos, consumo de API, configurações e logs administrativos.
 - Integração de IA modular, server-side, com chaves apenas em secrets e histórico/consumo persistidos.
-- Preparação para anúncios, afiliados e créditos, sem anúncios falsos ou cliques artificiais.
+- Monetização por publicidade usando somente os três blocos fornecidos pelo proprietário, carregados em componentes isolados, lazy e identificados como "Publicidade"; não inserir scripts de terceiros no `<head>` global.
+- Não criar cliques artificiais, pop-ups próprios ou anúncios falsos.
 - SEO técnico, metadata, Open Graph, sitemap, robots, URLs amigáveis, desempenho e acessibilidade.
 - Rate limiting, validação server-side, proteção de rotas, RLS/controle de acesso e erros seguros.
 
 ## Restrições de lançamento
 - Não ativar cobranças ou integrações externas sem configuração e aprovação do proprietário.
 - Não inventar integrações, clientes, resultados de IA ou estatísticas.
-- O domínio e DNS devem ser conectados usando Vercel/Cloudflare somente após validação da configuração; alterações destrutivas ou publicação final exigem confirmação específica.
+- O domínio público deve continuar no subdomínio `pages.dev`, sem DNS personalizado.
+- Scripts de anúncios são terceiros e devem permanecer confinados aos slots de publicidade, com fallback visual e carregamento controlado.
 
 ## Entrega esperada
 - Código funcional, migrações, autenticação, ferramentas, painel administrativo, testes, documentação de ambiente e instruções de publicação.

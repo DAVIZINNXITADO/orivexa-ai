@@ -1,37 +1,37 @@
 # Arquitetura e direção visual — Prontiva AI
 
 ## Direções avaliadas
-- **Laboratório Aurora** — 0,07: SaaS escuro com brilho roxo-azul, cards translúcidos e sensação de criação assistida.
-- **Editorial Orbital** — 0,05: composição assimétrica com tipografia editorial e detalhes orbitais para comunicar descoberta.
-- **Console Prisma** — 0,03: interface mais técnica, modular e orientada a produtividade, com acentos neon controlados.
+- **Editorial Orbital** — 0,07: composição assimétrica, tipografia editorial e detalhes orbitais para comunicar descoberta.
+- **Laboratório Aurora** — 0,05: SaaS escuro com brilho roxo-azul, cards translúcidos e sensação de criação assistida.
+- **Console Prisma Claro** — 0,03: interface técnica, branca e modular, com bordas azuis, acentos elétricos e sinais de progresso.
 
-Direção escolhida: **Laboratório Aurora**.
+Direção escolhida: **Console Prisma Claro**.
 
 ## Design Movement
-Neo-SaaS de laboratório criativo: uma interface escura, precisa e acolhedora, que combina a confiança de um produto profissional com a energia visual da inteligência artificial.
+Neo-SaaS claro e tecnológico: uma interface branca, precisa e acolhedora, com uma malha de dados sutil, bordas azuis e acentos elétricos que transformam inteligência artificial em um fluxo de trabalho confiável.
 
 ## Princípios centrais
 1. Clareza antes do espetáculo: cada ferramenta explica o próximo passo.
-2. Profundidade em camadas: superfícies e gradientes indicam hierarquia sem poluição.
-3. Progresso visível: créditos, estados de geração e histórico sempre são compreensíveis.
-4. Confiança por transparência: recursos indisponíveis e dependências externas são comunicados claramente.
+2. Contraste por estrutura: bordas azuis, espaçamento e tipografia criam hierarquia antes de gradientes.
+3. Progresso visível: estados de geração e disponibilidade são compreensíveis.
+4. Confiança por transparência: autenticação, anúncios e dependências externas são comunicados claramente.
 
 ## Filosofia de cor
-O preto azulado cria foco e reduz fadiga visual; o violeta expressa imaginação; o azul elétrico comunica precisão e tecnologia. O gradiente deve aparecer como luz de orientação, não como decoração constante. A cor proprietária da marca é **Aurora Prontiva**, um violeta azulado luminoso usado em CTAs, focos e pequenos sinais de progresso.
+O branco e o azul muito claro criam uma superfície aberta e profissional, adequada ao público brasileiro e confortável em sessões longas. O azul elétrico comunica precisão, ação e tecnologia; lilás, ciano, rosa e âmbar aparecem apenas como códigos de categoria. A cor proprietária da marca é **Azul Prontiva**, um azul elétrico profundo usado em CTAs, focos, ícones e sinais de avanço.
 
 ## Paradigma de layout
-Composição em fluxo: hero com busca central, catálogo organizado por trilhas horizontais e dashboard com navegação lateral persistente. Evitar uma sequência de grades uniformes; combinar faixas de destaque, listas compactas e cards assimétricos para guiar o olhar.
+Composição em fluxo assimétrico: o hero combina headline, busca e um sinal editorial lateral; o catálogo usa cards com informação compacta; seções de processo usam linhas horizontais e numeração; a conta separa promessa e ação. Evitar uma sequência de grades uniformes, usando faixas de anúncio e painéis de destaque como pausas visuais.
 
 ## Elementos de assinatura
-- Marca formada por um símbolo de faísca/atalho dentro de um balão arredondado, sugerindo uma ideia que chega pronta.
-- Halo Aurora Prontiva em gradientes suaves nos momentos de foco e geração.
-- Chips de estado com linguagem humana: “Pronto para criar”, “Aguardando API”, “Última geração”.
+- Marca formada por um símbolo de faísca/atalho dentro de um módulo arredondado com borda azul.
+- Malha técnica azul muito suave no hero, como uma folha de coordenadas.
+- Chips de estado com linguagem humana: “IA disponível”, “Pronto para criar”, “Conta ativa”.
 
 ## Interação e animação
-Interações devem responder rapidamente com microfeedback: hover com elevação mínima, foco com halo, filtros com transição curta e geração com pulso discreto. Usar animações de 150–250 ms, respeitar `prefers-reduced-motion` e nunca animar o conteúdo a ponto de dificultar leitura.
+Interações respondem em 150–250 ms: cards elevam poucos pixels, bordas ficam mais azuis, filtros mudam de superfície e a geração mostra um estado de carregamento. Anúncios carregam lazy e dentro de slots nomeados. Respeitar `prefers-reduced-motion` e nunca animar o conteúdo a ponto de dificultar leitura.
 
 ## Tipografia
-Usar uma sans-serif contemporânea e legível para interface, com peso 600–700 em títulos e 400–500 no corpo. Títulos devem ter contraste de escala forte; microcopy deve ser curto, direto e humano. Evitar tipografia futurista que prejudique acessibilidade.
+Usar sans-serif contemporânea e legível para interface, com peso 700 em títulos e 400–600 no corpo. Títulos têm escala forte e tracking apertado; microcopy é curto, direto e humano. Evitar tipografia futurista que prejudique acessibilidade.
 
 ## Essência da marca
 Prontiva AI reúne ferramentas práticas de IA para criadores, profissionais e pequenos negócios brasileiros que querem transformar uma ideia em algo utilizável rapidamente.
@@ -46,14 +46,15 @@ Exemplos:
 - “Escolha uma ferramenta e deixe a Prontiva organizar o próximo passo.”
 
 ## Wordmark e logo
-Wordmark “Prontiva” com o “i” tratado como uma faísca vertical; símbolo separado de balão/faisca para uso em avatar, favicon e navegação compacta. O logo deve funcionar em uma cor e no gradiente Aurora Prontiva.
+Wordmark “Prontiva” com o “i” tratado como uma faísca vertical; símbolo separado de balão/faisca para uso em avatar, favicon e navegação compacta. O logo funciona em uma cor, em azul Prontiva e sobre a superfície branca.
 
 ## Arquitetura técnica
 - Frontend React + Vite + TypeScript, rotas estáveis e componentes reutilizáveis.
 - Backend Express + tRPC, com procedimentos públicos e protegidos.
 - Banco MySQL gerenciado pela plataforma, acessado por Drizzle ORM e migrações versionadas.
-- Autenticação baseada no fluxo suportado pelo starter, com roles `user`/`admin` e verificações server-side.
+- Autenticação baseada no OAuth suportado pelo starter, com roles `user`/`admin` e verificações server-side.
 - Camada de domínio para ferramentas e geração: validação, autorização, créditos, adapter de provedor, persistência de histórico e telemetria segura.
 - Chaves de provedores em secrets; nenhum segredo no bundle do navegador.
-- `public/manus-routes.json` mantido sincronizado com as rotas navegáveis.
+- `public/manus-routes.json` mantido sincronizado com `/` e `/conta`.
+- `AdSlot` concentra os scripts de publicidade de terceiros e só os carrega quando o slot se aproxima da viewport.
 - Testes direcionados para limites, permissões, estados de ferramenta e contratos de API.
