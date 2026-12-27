@@ -107,6 +107,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .ad-band { display: flex; justify-content: center; border-bottom: 1px solid rgba(52,113,214,.12); background: rgba(255,255,255,.7); padding: 19px 20px; }
 .ad-slot { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; overflow: hidden; border: 1px solid rgba(45, 116, 215, .13); border-radius: 14px; background: rgba(255,255,255,.72); }
 .ad-slot-content { display: flex; width: 100%; align-items: center; justify-content: center; overflow: hidden; }
+.ad-slot-content iframe { display: block; max-width: 100%; border: 0; }
 .ad-label { align-self: flex-start; padding: 6px 9px 0; color: #95a4b8; font-size: 9px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
 .ad-slot.banner-wide { width: min(100%, 760px); }
 .ad-slot.banner-mobile { width: min(100%, 360px); }
@@ -229,6 +230,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .hero-actions .button-link { flex: 1; }
   .hero-trust { display: grid; gap: 12px; margin-top: 40px; }
   .ad-band { padding: 15px 10px; }
+  .ad-band .banner-wide { display: none; }
   .section-light, .section-white, .cta-section { padding: 68px 0; }
   .mobile-ad-wrap { display: block; }
   .cta-ad { display: none; }

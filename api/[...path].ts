@@ -1,3 +1,3 @@
-import app from "../server/_core/index";
+import { createApiApp } from "../server/_core/api";
 
-export default app;
+export default createApiApp();
