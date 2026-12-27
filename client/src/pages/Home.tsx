@@ -4,11 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
 import {
   ArrowRight,
   Check,
-  ChevronDown,
-  Clock3,
   Copy,
   Feather,
   FileText,
@@ -70,7 +69,7 @@ function ToolCard({ tool, onSelect }: { tool: Tool; onSelect: (tool: Tool) => vo
       <CardContent className="flex h-full flex-col p-5">
         <div className="mb-8 flex items-start justify-between">
           <span className={`tool-icon ${tool.accent}`}><Icon size={20} strokeWidth={1.8} /></span>
-          <Badge variant="outline" className="border-white/10 bg-white/[0.03] text-[10px] font-medium text-slate-400">Aguardando API</Badge>
+          <Badge variant="outline" className="border-emerald-400/20 bg-emerald-400/[0.06] text-[10px] font-medium text-emerald-300">IA disponível</Badge>
         </div>
         <div className="mt-auto">
           <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">{tool.category}</p>
@@ -87,12 +86,27 @@ function ToolCard({ tool, onSelect }: { tool: Tool; onSelect: (tool: Tool) => vo
 
 function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState("");
+  const { user } = useAuth();
+  const generation = trpc.tools.generate.useMutation({
+    onSuccess: (data) => setResult(data.text),
+  });
   const Icon = tool.icon;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    setSubmitted(true);
+    if (!user) {
+      startLogin();
+      return;
+    }
+    const [prompt, ...contextParts] = tool.fields.map((field) => values[field] ?? "");
+    await generation.mutateAsync({ toolId: tool.id, prompt, context: contextParts.filter(Boolean).join("\n") });
+  };
+
+  const copyResult = async () => {
+    if (!result) return;
+    await navigator.clipboard.writeText(result);
+    toast.success("Resultado copiado");
   };
 
   return (
@@ -108,16 +122,16 @@ function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void })
           </div>
           <Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/10 hover:text-white" onClick={onClose} aria-label="Fechar"><X size={18} /></Button>
         </div>
-        {submitted ? (
+        {result ? (
           <div className="rounded-2xl border border-violet-400/20 bg-violet-400/[0.07] p-6">
-            <div className="mb-4 flex size-10 items-center justify-center rounded-full bg-violet-400/15 text-violet-300"><Clock3 size={19} /></div>
-            <h3 className="mb-2 font-semibold text-white">Esta ferramenta está aguardando configuração</h3>
-            <p className="text-sm leading-6 text-slate-400">O formulário foi recebido, mas nenhuma API de IA foi conectada ainda. Assim que o provedor for configurado no backend, o resultado aparecerá aqui — sem respostas simuladas.</p>
-            <Button variant="outline" className="mt-6 border-white/10 text-slate-200 hover:bg-white/10" onClick={() => setSubmitted(false)}>Editar pedido</Button>
+            <div className="mb-4 flex items-center justify-between"><div className="flex size-10 items-center justify-center rounded-full bg-violet-400/15 text-violet-300"><Sparkles size={19} /></div><Button variant="ghost" size="icon" className="text-slate-400 hover:bg-white/10 hover:text-white" onClick={copyResult} aria-label="Copiar resultado"><Copy size={17} /></Button></div>
+            <h3 className="mb-3 font-semibold text-white">Seu resultado</h3>
+            <div className="whitespace-pre-wrap text-sm leading-7 text-slate-300">{result}</div>
+            <div className="mt-6 flex gap-3"><Button variant="outline" className="border-white/10 text-slate-200 hover:bg-white/10" onClick={() => setResult("")}>Gerar novamente</Button><Button variant="ghost" className="text-slate-400 hover:bg-white/10 hover:text-white" onClick={onClose}>Fechar</Button></div>
           </div>
         ) : (
           <form onSubmit={submit}>
-            <p className="mb-6 text-sm leading-6 text-slate-400">Conte um pouco do que você precisa. A Prontiva vai usar isso para preparar sua geração quando a integração estiver ativa.</p>
+            <p className="mb-6 text-sm leading-6 text-slate-400">Conte um pouco do que você precisa. A Prontiva usa seu contexto para preparar uma resposta editável.</p>
             <div className="space-y-4">
               {tool.fields.map((field, index) => (
                 <label key={field} className="block text-sm font-medium text-slate-300">
@@ -126,9 +140,10 @@ function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void })
                 </label>
               ))}
             </div>
+            {generation.error && <p className="mt-4 rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-200">{generation.error.message}</p>}
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" className="text-slate-400 hover:bg-white/10 hover:text-white" onClick={onClose}>Cancelar</Button>
-              <Button type="submit" className="h-11 bg-violet-500 px-6 font-semibold text-white shadow-[0_0_28px_rgba(139,92,246,0.25)] hover:bg-violet-400"><WandSparkles size={16} /> Preparar geração</Button>
+              <Button type="submit" disabled={generation.isPending} className="h-11 bg-violet-500 px-6 font-semibold text-white shadow-[0_0_28px_rgba(139,92,246,0.25)] hover:bg-violet-400">{generation.isPending ? <><Loader2 size={16} className="animate-spin" /> Gerando...</> : <><WandSparkles size={16} /> Gerar com IA</>}</Button>
             </div>
           </form>
         )}
@@ -203,7 +218,7 @@ export default function Home() {
 
         <section id="planos" className="border-t border-white/[0.06] bg-[#0c0d16] py-20 lg:py-28"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="eyebrow">Comece no seu ritmo</p><h2 className="section-title">Clareza para escolher. Espaço para crescer.</h2></div><p className="max-w-sm text-sm leading-6 text-slate-500 md:text-right">Os planos estão prontos para receber limites configuráveis. Pagamentos entram somente depois da sua aprovação.</p></div><div className="grid gap-3 lg:grid-cols-3">{[{ name: "Gratuito", note: "Para experimentar sem pressão", price: "R$ 0", features: ["Acesso às ferramentas básicas", "Limite inicial de gerações", "Histórico limitado", "Espaços de anúncio leves"], action: "Começar grátis" }, { name: "Pro", note: "Para criar com consistência", price: "Em breve", features: ["Mais gerações por mês", "Histórico completo", "Ferramentas avançadas", "Experiência sem anúncios"], action: "Entrar na lista", featured: true }, { name: "Premium", note: "Para quem quer ir mais longe", price: "Em breve", features: ["Maior limite de utilização", "Acesso prioritário", "Recursos exclusivos", "Histórico completo"], action: "Entrar na lista" }].map((plan) => <Card key={plan.name} className={`relative border-white/[0.08] bg-white/[0.035] py-0 ${plan.featured ? "border-violet-400/40 bg-violet-400/[0.07] shadow-[0_0_50px_rgba(139,92,246,0.1)]" : ""}`}><CardContent className="p-7"><div className="flex items-start justify-between"><div><h3 className="text-lg font-semibold text-white">{plan.name}</h3><p className="mt-1 text-sm text-slate-500">{plan.note}</p></div>{plan.featured && <Badge className="bg-violet-400/15 text-violet-200">Mais escolhido</Badge>}</div><p className="mt-8 text-3xl font-semibold tracking-tight text-white">{plan.price}{plan.price === "R$ 0" && <span className="ml-2 text-sm font-normal text-slate-500">para sempre</span>}</p><div className="my-7 h-px bg-white/[0.07]" /><ul className="space-y-3 text-sm text-slate-400">{plan.features.map((feature) => <li key={feature} className="flex gap-3"><Check size={16} className="mt-0.5 shrink-0 text-violet-300" />{feature}</li>)}</ul><Button variant={plan.featured ? "default" : "outline"} className={`mt-8 h-11 w-full ${plan.featured ? "bg-violet-500 text-white hover:bg-violet-400" : "border-white/10 text-slate-300 hover:bg-white/10"}`} onClick={() => plan.name === "Gratuito" ? startLogin() : toast("Lista de espera em preparação", { description: "Os pagamentos só serão ativados após a aprovação do proprietário." })}>{plan.action} <ArrowRight size={15} /></Button></CardContent></Card>)}</div></div></section>
 
-        <section className="border-t border-white/[0.06] py-20 lg:py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="rounded-3xl border border-violet-300/15 bg-gradient-to-br from-violet-500/[0.14] via-transparent to-blue-500/[0.08] p-8 sm:p-12 lg:flex lg:items-center lg:justify-between"><div><p className="eyebrow">Seu próximo projeto começa aqui</p><h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">Uma boa ideia não precisa esperar a hora perfeita.</h2><p className="mt-4 max-w-lg text-sm leading-6 text-slate-400">Crie sua conta para explorar o espaço da Prontiva e acompanhar quando as integrações de IA estiverem ativas.</p></div><Button className="mt-8 h-12 shrink-0 bg-white px-6 font-semibold text-slate-950 hover:bg-violet-100 lg:mt-0" onClick={() => startLogin()}>Criar minha conta <ArrowRight size={16} /></Button></div></div></section>
+        <section className="border-t border-white/[0.06] py-20 lg:py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="rounded-3xl border border-violet-300/15 bg-gradient-to-br from-violet-500/[0.14] via-transparent to-blue-500/[0.08] p-8 sm:p-12 lg:flex lg:items-center lg:justify-between"><div><p className="eyebrow">Seu próximo projeto começa aqui</p><h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">Uma boa ideia não precisa esperar a hora perfeita.</h2><p className="mt-4 max-w-lg text-sm leading-6 text-slate-400">Crie sua conta para desbloquear as gerações de IA e acompanhar seu processo na Prontiva.</p></div><Button className="mt-8 h-12 shrink-0 bg-white px-6 font-semibold text-slate-950 hover:bg-violet-100 lg:mt-0" onClick={() => startLogin()}>Criar minha conta <ArrowRight size={16} /></Button></div></div></section>
       </main>
 
       <footer className="border-t border-white/[0.06] py-8"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 text-xs text-slate-600 sm:flex-row sm:items-center lg:px-8"><Logo compact /><p>© 2026 Prontiva AI. Feito para transformar intenção em movimento.</p><div className="flex gap-5"><a href="#top" className="hover:text-slate-300">Privacidade</a><a href="#top" className="hover:text-slate-300">Termos</a></div></div></footer>

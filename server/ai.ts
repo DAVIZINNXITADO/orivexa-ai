@@ -1,0 +1,68 @@
+import { TRPCError } from "@trpc/server";
+import { invokeLLM } from "./_core/llm";
+
+const MODEL = "gemini-3.5-flash-lite";
+
+const TOOL_INSTRUCTIONS: Record<string, string> = {
+  legendas: "Escreva legendas para Instagram com gancho inicial, desenvolvimento natural e uma chamada para ação adequada. Ofereça uma única versão bem acabada.",
+  videos: "Crie ideias de vídeos com título, gancho, formato e uma breve descrição prática para execução.",
+  nomes: "Sugira nomes de empresas memoráveis, fáceis de pronunciar em português e acompanhados de uma justificativa curta.",
+  produtos: "Escreva uma descrição de produto clara, persuasiva e honesta, destacando benefícios sem inventar especificações.",
+  profissionais: "Redija uma mensagem profissional cordial, objetiva e adequada ao contexto informado.",
+  textos: "Escreva um texto claro, natural e bem estruturado de acordo com o objetivo informado.",
+  titulos: "Sugira títulos chamativos, específicos e honestos para o conteúdo informado.",
+  assistente: "Ajude a organizar a situação em próximos passos objetivos, fazendo no máximo uma pergunta se faltar contexto essencial.",
+  negocios: "Sugira ideias de negócio realistas conectadas ao contexto informado, com público, problema e primeiro experimento.",
+  roteiros: "Crie um roteiro de vídeo com abertura, desenvolvimento, encerramento e indicações de fala ou cena.",
+};
+
+function clean(value: string, max: number) {
+  return value.trim().slice(0, max);
+}
+
+export async function generateToolContent(input: {
+  toolId: string;
+  prompt: string;
+  context?: string;
+}) {
+  const instruction = TOOL_INSTRUCTIONS[input.toolId];
+  if (!instruction) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Ferramenta não reconhecida." });
+  }
+
+  const prompt = clean(input.prompt, 4000);
+  const context = input.context ? clean(input.context, 1000) : "";
+  if (prompt.length < 3) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Descreva um pouco melhor o que você precisa." });
+  }
+
+  try {
+    const response = await invokeLLM({
+      model: MODEL,
+      max_tokens: 700,
+      messages: [
+        {
+          role: "system",
+          content: `Você é a Prontiva AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}`,
+        },
+        {
+          role: "user",
+          content: `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}`,
+        },
+      ],
+    });
+
+    const content = response.choices?.[0]?.message?.content;
+    const text = typeof content === "string" ? content.trim() : "";
+    if (!text) {
+      throw new Error("empty_llm_response");
+    }
+    return { text, model: MODEL };
+  } catch (error) {
+    console.error("[AI] generation_failed", error instanceof Error ? error.name : "unknown");
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "A geração não ficou disponível agora. Tente novamente em instantes.",
+    });
+  }
+}

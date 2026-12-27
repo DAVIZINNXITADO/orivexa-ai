@@ -1,7 +1,9 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { generateToolContent } from "./ai";
+import { z } from "zod";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -15,6 +17,16 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+
+  tools: router({
+    generate: protectedProcedure
+      .input(z.object({
+        toolId: z.string().min(1).max(32),
+        prompt: z.string().min(3).max(4000),
+        context: z.string().max(1000).optional(),
+      }))
+      .mutation(({ input }) => generateToolContent(input)),
   }),
 
   // TODO: add feature routers here, e.g.
