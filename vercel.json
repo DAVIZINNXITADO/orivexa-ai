@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "buildCommand": "pnpm build:static",
+  "functions": {
+    "api/[...path].ts": {
+      "maxDuration": 300
+    }
+  }
+}
