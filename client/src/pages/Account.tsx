@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
-import { ArrowLeft, Check, Eye, EyeOff, LogOut, Mail, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Eye, EyeOff, LogOut, Sparkles } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link } from "wouter";
 
@@ -83,11 +83,14 @@ export default function Account() {
     <main className="account-shell">
       <div className="account-layout">
         <section className="account-intro">
-          <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para a Prontiva</Link>
-          <span className="account-icon"><Sparkles size={22} /></span>
-          <p className="eyebrow">Sua área Prontiva</p>
-          <h1>Entre para transformar intenção em movimento.</h1>
-          <p className="account-lead">Crie sua conta em poucos segundos e continue de onde parou.</p>
+          <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para o início</Link>
+          <Link href="/" className="account-brand"><span className="account-brand-mark"><Sparkles size={17} /></span><strong>prontiva<span>.ai</span></strong></Link>
+          <div className="account-visual-copy">
+            <p className="eyebrow">Seu espaço de criação</p>
+            <h1>Ideias claras.<br /><span>Próximos passos.</span></h1>
+            <p className="account-lead">Entre para transformar intenção em movimento com ferramentas de IA feitas para o seu ritmo.</p>
+          </div>
+          <div className="account-signal"><span></span><p><strong>Prontiva AI Workspace</strong>Um lugar simples para pensar, criar e avançar.</p></div>
           <ul className="account-benefits">{benefits.map((benefit) => <li key={benefit}><Check size={17} /> {benefit}</li>)}</ul>
         </section>
         <section className="account-card">
@@ -107,7 +110,7 @@ export default function Account() {
             <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar com e-mail" : "Criar minha conta"}</Button>
           </form>
           <div className="auth-divider"><span>ou</span></div>
-          <Button variant="outline" className="provider-button" onClick={() => void googleLogin()} disabled={busy}><Mail size={17} /> Continuar com Google</Button>
+          <Button variant="outline" className="provider-button google-provider" onClick={() => void googleLogin()} disabled={busy}><span className="google-mark">G</span> Continuar com Google</Button>
           <p className="account-legal">Ao continuar, você concorda com os termos de uso e a política de privacidade da Prontiva AI.</p>
         </section>
       </div>

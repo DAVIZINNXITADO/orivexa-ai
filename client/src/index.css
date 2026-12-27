@@ -243,3 +243,64 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .account-actions .button-link, .account-actions button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Prontiva auth refresh: a calm, editorial workspace rather than a generic form. */
+.account-shell { position: relative; overflow: hidden; align-items: stretch; background: #f5f9ff; padding: 0; }
+.account-shell::before { content: ""; position: absolute; width: 620px; height: 620px; left: -180px; top: -220px; border-radius: 50%; background: radial-gradient(circle, rgba(83,157,255,.2), rgba(83,157,255,0) 68%); pointer-events: none; }
+.account-shell::after { content: ""; position: absolute; width: 580px; height: 580px; right: -240px; bottom: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(103,224,209,.13), rgba(103,224,209,0) 68%); pointer-events: none; }
+.account-layout { position: relative; z-index: 1; width: min(100%, 1100px); min-height: 100vh; grid-template-columns: minmax(0, 1fr) 448px; gap: 88px; padding: 42px 30px 54px; }
+.account-intro { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: 0; }
+.account-back { align-self: flex-start; margin-bottom: auto; color: #7183a0; font-size: 13px; }
+.account-back:hover { color: #1566d2; }
+.account-brand { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; color: #102345; font-size: 22px; letter-spacing: -.065em; text-decoration: none; }
+.account-brand span:not(.account-brand-mark) { color: #2774e5; }
+.account-brand-mark { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border: 1px solid #a9d0ff; border-radius: 11px; background: linear-gradient(145deg, #e6f3ff, #2f80e7); color: #fff; box-shadow: 0 10px 25px rgba(45,116,222,.2); }
+.account-visual-copy { margin-top: 78px; }
+.account-visual-copy .eyebrow { margin-bottom: 16px; }
+.account-intro h1 { max-width: 590px; margin: 0; color: #122644; font-size: clamp(3.25rem, 6vw, 5.4rem); font-weight: 720; letter-spacing: -.085em; line-height: .94; }
+.account-intro h1 span { background: linear-gradient(110deg, #1c65d6, #39a1ec); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.account-lead { max-width: 470px; margin-top: 25px; color: #647694; font-size: 16px; line-height: 1.75; }
+.account-signal { display: flex; align-items: stretch; gap: 14px; max-width: 350px; margin-top: 42px; color: #71829b; font-size: 12px; line-height: 1.55; }
+.account-signal > span { width: 3px; flex: 0 0 3px; border-radius: 3px; background: linear-gradient(#2d82e8, rgba(45,130,232,.1)); }
+.account-signal strong { display: block; margin-bottom: 3px; color: #234a7d; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.account-benefits { gap: 11px; margin-top: 33px; font-size: 12px; }
+.account-card { align-self: center; border: 1px solid rgba(60,122,211,.2); border-radius: 28px; padding: 39px 38px 31px; background: rgba(255,255,255,.92); box-shadow: 0 28px 80px rgba(34,83,145,.13), 0 2px 8px rgba(34,83,145,.04); backdrop-filter: blur(18px); }
+.account-card h2 { font-size: 31px; letter-spacing: -.065em; }
+.account-copy { max-width: 340px; font-size: 13px; }
+.auth-tabs { display: inline-flex; gap: 4px; margin-bottom: 29px; border: 1px solid #dce8f8; border-radius: 10px; padding: 4px; background: #f4f8fd; }
+.auth-tabs button { border: 0; border-radius: 7px; background: transparent; padding: 8px 15px; color: #8593aa; font-size: 12px; font-weight: 750; }
+.auth-tabs button.active { background: #fff; color: #246ccd; box-shadow: 0 3px 9px rgba(42,95,162,.1); }
+.auth-form { display: grid; gap: 14px; margin-top: 25px; }
+.auth-form label { display: grid; gap: 7px; color: #334c70; font-size: 12px; font-weight: 750; }
+.auth-form input { width: 100%; min-height: 47px; border: 1px solid #d7e4f3; border-radius: 11px; outline: none; background: #fbfdff; padding: 0 13px; color: #1a2e4d; font: inherit; font-weight: 500; transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
+.auth-form input::placeholder { color: #a1afc1; font-weight: 450; }
+.auth-form input:focus { border-color: #4b91e6; background: #fff; box-shadow: 0 0 0 4px rgba(75,145,230,.12); }
+.password-field { position: relative; }
+.password-field input { padding-right: 43px; }
+.password-field button { position: absolute; top: 0; right: 0; display: inline-flex; width: 43px; height: 47px; align-items: center; justify-content: center; border: 0; background: transparent; color: #8c9bb0; }
+.provider-button { min-height: 48px; border-radius: 11px; font-size: 13px; font-weight: 750; }
+.primary-provider { box-shadow: 0 12px 24px rgba(37,111,218,.2); }
+.google-provider { border-color: #d7e2f0; background: #fff; color: #314866; }
+.google-provider:hover { border-color: #9ec3ef; background: #f8fbff; color: #1d5fab; }
+.google-mark { display: inline-flex; width: 19px; height: 19px; align-items: center; justify-content: center; color: #4285f4; font-size: 17px; font-weight: 850; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 23px 0 15px; color: #a2afbf; font-size: 10px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #e6edf6; content: ""; }
+.auth-error, .auth-success { border-radius: 9px; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+.auth-error { border: 1px solid #f0caca; background: #fff6f6; color: #b44242; }
+.auth-success { border: 1px solid #bce6d5; background: #f2fcf7; color: #147653; }
+@media (max-width: 800px) {
+  .account-layout { min-height: auto; grid-template-columns: 1fr; gap: 34px; padding: 27px 18px 38px; }
+  .account-intro { min-height: auto; }
+  .account-back { margin-bottom: 42px; }
+  .account-brand { font-size: 20px; }
+  .account-visual-copy { margin-top: 47px; }
+  .account-intro h1 { font-size: clamp(2.9rem, 13vw, 4.3rem); }
+  .account-lead { font-size: 15px; }
+  .account-signal, .account-benefits { display: none; }
+  .account-card { width: 100%; max-width: 500px; justify-self: center; padding: 29px 23px 25px; }
+}
+@media (max-width: 420px) {
+  .account-layout { padding-inline: 14px; }
+  .account-card { border-radius: 22px; }
+  .account-card h2 { font-size: 27px; }
+}
