@@ -94,23 +94,28 @@ export default function Account() {
           <ul className="account-benefits">{benefits.map((benefit) => <li key={benefit}><Check size={17} /> {benefit}</li>)}</ul>
         </section>
         <section className="account-card">
-          <div className="auth-tabs">
+          <Button variant="outline" className="provider-button google-provider google-primary" onClick={() => void googleLogin()} disabled={busy}>
+            <svg className="google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.27c0-.73-.06-1.44-.19-2.12H12v4.01h5.24a4.48 4.48 0 0 1-1.94 2.94v2.44h3.14c1.84-1.7 2.91-4.2 2.91-7.27Z"/><path fill="#34A853" d="M12 21.72c2.63 0 4.84-.87 6.45-2.36l-3.14-2.44c-.87.58-1.98.92-3.31.92-2.54 0-4.7-1.72-5.47-4.03H3.28v2.52A9.74 9.74 0 0 0 12 21.72Z"/><path fill="#FBBC05" d="M6.53 13.81A5.85 5.85 0 0 1 6.22 12c0-.63.11-1.24.31-1.81V7.67H3.28A9.74 9.74 0 0 0 2.25 12c0 1.57.38 3.05 1.03 4.33l3.25-2.52Z"/><path fill="#EA4335" d="M12 6.16c1.43 0 2.71.49 3.72 1.46l2.79-2.79C16.84 3.24 14.63 2.28 12 2.28a9.74 9.74 0 0 0-8.72 5.39l3.25 2.52c.77-2.31 2.93-4.03 5.47-4.03Z"/></svg>
+            <span>Continuar com Google</span><span className="button-arrow">↗</span>
+          </Button>
+          <div className="auth-divider"><span>ou use seu e-mail</span></div>
+          <div className="auth-tabs" role="tablist" aria-label="Acesso à conta">
             <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Entrar</button>
             <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Criar conta</button>
           </div>
-          <p className="eyebrow">{mode === "login" ? "Acesse seu espaço" : "Comece gratuitamente"}</p>
-          <h2>{mode === "login" ? "Bem-vindo de volta." : "Crie seu perfil Prontiva."}</h2>
-          <p className="account-copy">Use seu e-mail ou continue com Google. Seus dados ficam vinculados ao seu perfil.</p>
-          <form className="auth-form" onSubmit={submit}>
-            {mode === "signup" && <label>Nome<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Como podemos chamar você?" required /></label>}
-            <label>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" required /></label>
-            <label>Senha<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" required minLength={6} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label="Mostrar senha">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
-            {formError && <p className="auth-error">{formError}</p>}
-            {message && <p className="auth-success">{message}</p>}
-            <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar com e-mail" : "Criar minha conta"}</Button>
-          </form>
-          <div className="auth-divider"><span>ou</span></div>
-          <Button variant="outline" className="provider-button google-provider" onClick={() => void googleLogin()} disabled={busy}><span className="google-mark">G</span> Continuar com Google</Button>
+          <div className="auth-mode-content" key={mode}>
+            <p className="eyebrow">{mode === "login" ? "Acesse seu espaço" : "Comece gratuitamente"}</p>
+            <h2>{mode === "login" ? "Bem-vindo de volta." : "Crie seu perfil Prontiva."}</h2>
+            <p className="account-copy">{mode === "login" ? "Entre para continuar suas ideias de onde parou." : "Crie seu perfil e tenha suas ferramentas sempre por perto."}</p>
+            <form className="auth-form" onSubmit={submit}>
+              {mode === "signup" && <label>Nome<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Como podemos chamar você?" required /></label>}
+              <label>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" required /></label>
+              <label>Senha<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" required minLength={6} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label="Mostrar senha">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
+              {formError && <p className="auth-error">{formError}</p>}
+              {message && <p className="auth-success">{message}</p>}
+              <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar com e-mail" : "Criar minha conta"}<span className="button-arrow">→</span></Button>
+            </form>
+          </div>
           <p className="account-legal">Ao continuar, você concorda com os termos de uso e a política de privacidade da Prontiva AI.</p>
         </section>
       </div>

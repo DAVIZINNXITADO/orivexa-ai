@@ -304,3 +304,18 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .account-card { border-radius: 22px; }
   .account-card h2 { font-size: 27px; }
 }
+
+/* Auth interaction polish */
+.google-primary { position: relative; min-height: 56px; justify-content: flex-start; border-color: #cbdff7; background: linear-gradient(135deg, #fff, #f5faff); color: #18365e; box-shadow: 0 12px 24px rgba(42,105,183,.08); font-size: 14px; }
+.google-primary:hover { border-color: #79abe8; background: linear-gradient(135deg, #fff, #edf6ff); color: #155fb8; box-shadow: 0 16px 30px rgba(42,105,183,.13); transform: translateY(-1px); }
+.google-icon { width: 22px; height: 22px; flex: 0 0 22px; }
+.button-arrow { margin-left: auto; color: #6295d6; font-size: 18px; font-weight: 500; transition: transform 180ms ease; }
+.provider-button:hover .button-arrow { transform: translate(2px, -2px); }
+.account-card > .auth-divider { margin: 23px 0 16px; }
+.auth-tabs { display: flex; width: 100%; align-items: center; gap: 0; margin: 0 0 28px; border: 1px solid #d6e4f5; border-radius: 14px; padding: 5px; background: #f2f7fd; }
+.auth-tabs button { position: relative; z-index: 1; flex: 1; min-height: 43px; border-radius: 10px; color: #7e8da5; font-size: 13px; transition: color 220ms ease, background 220ms ease, box-shadow 220ms ease, transform 220ms ease; }
+.auth-tabs button:hover { color: #2a6dc3; }
+.auth-tabs button.active { background: #fff; color: #155fc3; box-shadow: 0 5px 14px rgba(45,100,169,.12); transform: translateY(-1px); }
+.auth-mode-content { animation: auth-mode-in 300ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes auth-mode-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .auth-mode-content { animation: none; } }
