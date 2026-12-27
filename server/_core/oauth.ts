@@ -15,7 +15,7 @@ function getQueryParam(req: Request, key: string): string | undefined {
 // The platform proxy hands over an internal Host and scheme: the browser's
 // origin is HTTPS on X-Forwarded-Host. Only a direct loopback request is HTTP.
 export function publicOrigin(req: Request): string {
-  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
+  const host = String(req.headers["x-original-host"] ?? req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
   return `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? "http" : "https"}://${host}`;
 }
 

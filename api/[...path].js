@@ -814,7 +814,7 @@ function getQueryParam(req, key) {
   return typeof value === "string" ? value : void 0;
 }
 function publicOrigin(req) {
-  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
+  const host = String(req.headers["x-original-host"] ?? req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
   return `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? "http" : "https"}://${host}`;
 }
 async function finishLogin(req, res, user, sessionMs = ONE_YEAR_MS) {
