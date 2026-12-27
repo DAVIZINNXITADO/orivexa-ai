@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
-import { invokeLLM } from "./_core/llm";
+import { ENV } from "./_core/env";
 
-const MODEL = "gemini-3.5-flash-lite";
+const MODEL = "llama-3.1-8b-instant";
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+const REQUEST_TIMEOUT_MS = 45_000;
 
 const TOOL_INSTRUCTIONS: Record<string, string> = {
   legendas: "Escreva legendas para Instagram com gancho inicial, desenvolvimento natural e uma chamada para ação adequada. Ofereça uma única versão bem acabada.",
@@ -16,8 +18,50 @@ const TOOL_INSTRUCTIONS: Record<string, string> = {
   roteiros: "Crie um roteiro de vídeo com abertura, desenvolvimento, encerramento e indicações de fala ou cena.",
 };
 
+type GroqResponse = {
+  choices?: Array<{ message?: { content?: unknown } }>;
+};
+
 function clean(value: string, max: number) {
   return value.trim().slice(0, max);
+}
+
+async function callGroq(system: string, user: string) {
+  if (!ENV.groqApiKey) {
+    throw new Error("groq_not_configured");
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(GROQ_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${ENV.groqApiKey}`,
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        temperature: 0.7,
+        max_tokens: 700,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      // Do not include upstream response bodies: they may contain provider details or secrets.
+      throw new Error(`groq_http_${response.status}`);
+    }
+
+    return (await response.json()) as GroqResponse;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export async function generateToolContent(input: {
@@ -37,26 +81,14 @@ export async function generateToolContent(input: {
   }
 
   try {
-    const response = await invokeLLM({
-      model: MODEL,
-      max_tokens: 700,
-      messages: [
-        {
-          role: "system",
-          content: `Você é a Prontiva AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}`,
-        },
-        {
-          role: "user",
-          content: `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}`,
-        },
-      ],
-    });
+    const response = await callGroq(
+      `Você é a Prontiva AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}`,
+      `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}`,
+    );
 
     const content = response.choices?.[0]?.message?.content;
     const text = typeof content === "string" ? content.trim() : "";
-    if (!text) {
-      throw new Error("empty_llm_response");
-    }
+    if (!text) throw new Error("empty_groq_response");
     return { text, model: MODEL };
   } catch (error) {
     console.error("[AI] generation_failed", error instanceof Error ? error.name : "unknown");
