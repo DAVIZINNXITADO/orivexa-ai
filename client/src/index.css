@@ -319,3 +319,66 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .auth-mode-content { animation: auth-mode-in 300ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes auth-mode-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .auth-mode-content { animation: none; } }
+
+/* Dark auth direction inspired by the owner's reference, with Prontiva colors and identity. */
+.account-shell { background: #080e23; color: #eef3ff; }
+.account-shell::before { width: 720px; height: 720px; left: -330px; top: -330px; background: radial-gradient(circle, rgba(37,113,255,.18), transparent 68%); }
+.account-shell::after { width: 700px; height: 700px; right: -300px; bottom: -350px; background: radial-gradient(circle, rgba(126,57,255,.18), transparent 68%); }
+.account-layout { max-width: 1160px; grid-template-columns: minmax(0, .88fr) minmax(440px, 520px); gap: 74px; }
+.account-back { color: #8793b1; }
+.account-back:hover { color: #b8c9ff; }
+.account-brand { color: #f4f6ff; }
+.account-brand-mark { border-color: rgba(111,168,255,.45); background: linear-gradient(145deg, #263b74, #256ce0); }
+.account-intro h1 { color: #f5f7ff; }
+.account-intro h1 span { background: linear-gradient(110deg, #80a8ff, #c88bff); -webkit-background-clip: text; background-clip: text; }
+.account-lead { color: #a4b0c9; }
+.account-signal { color: #8896b5; }
+.account-signal strong { color: #a9c5ff; }
+.account-signal > span { background: linear-gradient(#7d72ff, rgba(125,114,255,0)); }
+.account-benefits { color: #96a6c5; }
+.account-benefits svg { color: #7ca8ff; }
+.account-card { border-color: rgba(141,164,223,.22); border-radius: 30px; background: linear-gradient(145deg, rgba(17,27,57,.97), rgba(8,15,36,.98)); box-shadow: 0 30px 90px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.05); }
+.account-card h2 { color: #f8f9ff; font-size: 34px; }
+.account-copy { color: #a0acc5; }
+.account-card .eyebrow { color: #9c89ff; }
+.account-card > .auth-divider { color: #687797; }
+.auth-divider::before, .auth-divider::after { background: #25304c; }
+.google-primary { border-color: rgba(147,169,220,.32); background: #080d20; color: #f5f7ff; box-shadow: none; }
+.google-primary:hover { border-color: rgba(152,181,255,.6); background: #0d1530; color: #fff; box-shadow: 0 12px 28px rgba(21,70,159,.2); }
+.google-primary .button-arrow { color: #8da1c8; }
+.auth-tabs { border-color: #2a3555; background: #090f24; }
+.auth-tabs button { color: #7785a5; }
+.auth-tabs button.active { background: linear-gradient(135deg, #27366d, #1b2956); color: #dce6ff; box-shadow: inset 0 0 0 1px rgba(135,165,255,.25), 0 7px 18px rgba(0,0,0,.2); }
+.auth-form label { color: #e3e8f5; font-size: 14px; }
+.auth-input-wrap { display: flex; min-height: 62px; align-items: center; gap: 13px; border: 1px solid #35415f; border-radius: 17px; background: #050a1b; padding: 0 15px 0 17px; transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
+.auth-input-wrap:focus-within { border-color: #728bdb; background: #080e24; box-shadow: 0 0 0 4px rgba(115,139,219,.12); }
+.auth-input-wrap > svg { flex: 0 0 21px; color: #8190b0; }
+.auth-form input, .auth-input-wrap input { min-height: 58px; border: 0; background: transparent; padding: 0; color: #f1f4ff; font-size: 16px; box-shadow: none; }
+.auth-input-wrap input:focus { border: 0; box-shadow: none; }
+.auth-form input::placeholder { color: #697795; }
+.password-field { position: relative; }
+.password-field > button { width: 35px; height: 40px; color: #7786a8; }
+.forgot-password { justify-self: start; margin-top: -2px; border: 0; background: transparent; padding: 0; color: #b393ff; font-size: 14px; font-weight: 700; }
+.forgot-password:hover { color: #d0bcff; text-decoration: underline; }
+.primary-provider { border-color: transparent; background: linear-gradient(105deg, #7121ff, #a122ff 55%, #6b25f4); box-shadow: 0 14px 30px rgba(116,31,255,.32); color: #fff; font-size: 16px; }
+.primary-provider:hover { background: linear-gradient(105deg, #8336ff, #b33aff 55%, #7b3bff); color: #fff; box-shadow: 0 18px 36px rgba(116,31,255,.42); transform: translateY(-1px); }
+.auth-error { border-color: rgba(255,129,129,.35); background: rgba(128,28,48,.25); color: #ffacb2; }
+.auth-success { border-color: rgba(117,228,177,.3); background: rgba(20,115,78,.2); color: #9af2c8; }
+.account-legal { color: #707d99; }
+@media (max-width: 800px) {
+  .account-shell { align-items: flex-start; }
+  .account-layout { grid-template-columns: 1fr; gap: 24px; padding: 28px 16px 42px; }
+  .account-intro { min-height: auto; }
+  .account-intro .account-back, .account-intro .account-brand, .account-visual-copy { display: none; }
+  .account-card { max-width: 620px; margin: 0 auto; padding: 38px 28px 30px; }
+  .account-card h2 { font-size: 32px; }
+  .account-card::before { content: "prontiva.ai"; display: block; margin-bottom: 38px; color: #f6f8ff; font-size: 21px; font-weight: 800; letter-spacing: -.07em; }
+}
+@media (max-width: 430px) {
+  .account-layout { padding: 14px 10px 30px; }
+  .account-card { border-radius: 25px; padding: 34px 20px 27px; }
+  .account-card h2 { font-size: 29px; }
+  .google-primary { min-height: 60px; }
+  .auth-input-wrap { min-height: 65px; border-radius: 17px; }
+  .auth-tabs button { min-height: 47px; }
+}

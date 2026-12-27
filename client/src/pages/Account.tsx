@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
-import { ArrowLeft, Check, Eye, EyeOff, LogOut, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Eye, EyeOff, KeyRound, LogOut, Mail, Sparkles } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link } from "wouter";
 
@@ -21,6 +21,15 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [formError, setFormError] = useState("");
+
+  const resetPassword = async () => {
+    if (!email) { setFormError("Digite seu e-mail para receber o link de recuperação."); return; }
+    setBusy(true); setFormError(""); setMessage("");
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/conta` });
+    if (error) setFormError(error.message);
+    else setMessage("Enviamos um link de recuperação para seu e-mail.");
+    setBusy(false);
+  };
 
   if (loading) {
     return <main className="account-shell"><div className="account-card account-loading">Carregando sua conta...</div></main>;
@@ -109,11 +118,12 @@ export default function Account() {
             <p className="account-copy">{mode === "login" ? "Entre para continuar suas ideias de onde parou." : "Crie seu perfil e tenha suas ferramentas sempre por perto."}</p>
             <form className="auth-form" onSubmit={submit}>
               {mode === "signup" && <label>Nome<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Como podemos chamar você?" required /></label>}
-              <label>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" required /></label>
-              <label>Senha<div className="password-field"><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" required minLength={6} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label="Mostrar senha">{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
+              <label>E-mail<div className="auth-input-wrap"><Mail size={20} /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required /></div></label>
+              <label>Senha<div className="auth-input-wrap password-field"><KeyRound size={20} /><input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Digite sua senha" required minLength={6} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label="Mostrar senha">{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></label>
+              {mode === "login" && <button type="button" className="forgot-password" onClick={() => void resetPassword()}>Esqueci minha senha</button>}
               {formError && <p className="auth-error">{formError}</p>}
               {message && <p className="auth-success">{message}</p>}
-              <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar com e-mail" : "Criar minha conta"}<span className="button-arrow">→</span></Button>
+              <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar na minha conta" : "Criar minha conta"}<span className="button-arrow">→</span></Button>
             </form>
           </div>
           <p className="account-legal">Ao continuar, você concorda com os termos de uso e a política de privacidade da Prontiva AI.</p>
