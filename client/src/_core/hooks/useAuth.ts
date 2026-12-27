@@ -1,99 +1,87 @@
-import { loginError, startLogin } from "@/const";
-import { trpc } from "@/lib/trpc";
-import { TRPCClientError } from "@trpc/client";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
   redirectPath?: string;
 };
 
+type Profile = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+};
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl?: string;
+};
+
 export function useAuth(options?: UseAuthOptions) {
-  // Login is started via startLogin() in the effect below, only when we actually
-  // navigate — never during render. startLogin() mints a one-time nonce + writes
-  // the state cookie, so calling it per render would overwrite the cookie and
-  // desync it from an in-flight login's `state`.
   const { redirectOnUnauthenticated = false, redirectPath } = options ?? {};
-  const utils = trpc.useUtils();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
-  const meQuery = trpc.auth.me.useQuery(undefined, {
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-
-  const logoutMutation = trpc.auth.logout.useMutation({
-    onSuccess: () => {
-      utils.auth.me.setData(undefined, null);
-    },
-  });
-
-  const logout = useCallback(async () => {
-    try {
-      await logoutMutation.mutateAsync();
-    } catch (error: unknown) {
-      if (
-        error instanceof TRPCClientError &&
-        error.data?.code === "UNAUTHORIZED"
-      ) {
-        return;
-      }
-      throw error;
-    } finally {
-      // Clear the Preview auto-login token mirrored into sessionStorage, so
-      // header-based sessions (Safari ITP / WebView) are logged out too. The
-      // backend cookie is cleared by the logout mutation.
-      try {
-        sessionStorage.removeItem("manus-cookie");
-      } catch {}
-      utils.auth.me.setData(undefined, null);
-      await utils.auth.me.invalidate();
+  const loadUser = useCallback(async () => {
+    setLoading(true);
+    const { data, error: authError } = await supabase.auth.getUser();
+    if (authError || !data.user) {
+      setUser(null);
+      setLoading(false);
+      return;
     }
-  }, [logoutMutation, utils]);
 
-  const state = useMemo(() => {
-    localStorage.setItem(
-      "manus-runtime-user-info",
-      JSON.stringify(meQuery.data)
-    );
-    return {
-      user: meQuery.data ?? null,
-      loading: meQuery.isLoading || logoutMutation.isPending,
-      error: meQuery.error ?? logoutMutation.error ?? null,
-      isAuthenticated: Boolean(meQuery.data),
-    };
-  }, [
-    meQuery.data,
-    meQuery.error,
-    meQuery.isLoading,
-    logoutMutation.error,
-    logoutMutation.isPending,
-  ]);
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id,email,full_name,avatar_url")
+      .eq("id", data.user.id)
+      .maybeSingle<Profile>();
+
+    const metadata = data.user.user_metadata ?? {};
+    setUser({
+      id: data.user.id,
+      email: data.user.email ?? profile?.email ?? "",
+      name: profile?.full_name ?? metadata.full_name ?? metadata.name ?? data.user.email?.split("@")[0] ?? "Criador",
+      avatarUrl: profile?.avatar_url ?? metadata.avatar_url,
+    });
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    if (!redirectOnUnauthenticated) return;
-    if (meQuery.isLoading || logoutMutation.isPending) return;
-    if (state.user) return;
-    if (typeof window === "undefined") return;
-    if (redirectPath && window.location.pathname === redirectPath) return;
-    if (loginError()) return;
+    void loadUser();
+    const { data: listener } = supabase.auth.onAuthStateChange(() => {
+      void loadUser();
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [loadUser]);
 
-    // Navigate at this moment only. startLogin() mints the nonce + cookie itself.
-    if (redirectPath) {
-      window.location.href = redirectPath;
-    } else {
-      startLogin();
-    }
-  }, [
-    redirectOnUnauthenticated,
-    redirectPath,
-    logoutMutation.isPending,
-    meQuery.isLoading,
-    state.user,
-  ]);
+  const logout = useCallback(async () => {
+    const { error: logoutError } = await supabase.auth.signOut();
+    if (logoutError) setError(logoutError);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    if (!redirectOnUnauthenticated || loading || user || typeof window === "undefined") return;
+    if (redirectPath && window.location.pathname === redirectPath) return;
+    if (redirectPath) window.location.href = redirectPath;
+  }, [loading, redirectOnUnauthenticated, redirectPath, user]);
+
+  useEffect(() => {
+    if (user) localStorage.setItem("prontiva-user", JSON.stringify(user));
+    else localStorage.removeItem("prontiva-user");
+  }, [user]);
 
   return {
-    ...state,
-    refresh: () => meQuery.refetch(),
+    user,
+    loading,
+    error,
+    isAuthenticated: Boolean(user),
+    refresh: loadUser,
     logout,
   };
 }
