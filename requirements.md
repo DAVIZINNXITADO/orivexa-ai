@@ -1,10 +1,10 @@
-# Requisitos do Prontiva AI
+# Requisitos do Orivexa AI
 
 ## Objetivo
 Construir uma plataforma SaaS brasileira de ferramentas de inteligência artificial, com experiência simples para iniciantes e arquitetura preparada para produção.
 
 ## Marca e experiência
-- Nome: Prontiva AI.
+- Nome: Orivexa AI.
 - Slogan: "Sua criatividade, potencializada pela inteligência artificial."
 - Interface em português brasileiro.
 - Tema claro, branco/off-white, moderno e futurista, com bordas azuis, gradientes controlados e sombras discretas.

@@ -39,7 +39,7 @@ export default function Account() {
     return (
       <main className="account-shell">
         <div className="account-card account-profile">
-          <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para a Prontiva</Link>
+          <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para a Orivexa</Link>
           <span className="account-icon"><Sparkles size={22} /></span>
           <p className="eyebrow">Conta ativa</p>
           <h1>Olá, {user.name.split(" ")[0] || "criador"}.</h1>
@@ -93,13 +93,13 @@ export default function Account() {
       <div className="account-layout">
         <section className="account-intro">
           <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para o início</Link>
-          <Link href="/" className="account-brand"><span className="account-brand-mark"><Sparkles size={17} /></span><strong>prontiva<span>.ai</span></strong></Link>
+          <Link href="/" className="account-brand"><span className="account-brand-mark"><Sparkles size={17} /></span><strong>orivexa<span>.ai</span></strong></Link>
           <div className="account-visual-copy">
             <p className="eyebrow">Seu espaço de criação</p>
             <h1>Ideias claras.<br /><span>Próximos passos.</span></h1>
             <p className="account-lead">Entre para transformar intenção em movimento com ferramentas de IA feitas para o seu ritmo.</p>
           </div>
-          <div className="account-signal"><span></span><p><strong>Prontiva AI Workspace</strong>Um lugar simples para pensar, criar e avançar.</p></div>
+          <div className="account-signal"><span></span><p><strong>Orivexa AI Workspace</strong>Um lugar simples para pensar, criar e avançar.</p></div>
           <ul className="account-benefits">{benefits.map((benefit) => <li key={benefit}><Check size={17} /> {benefit}</li>)}</ul>
         </section>
         <section className="account-card">
@@ -114,7 +114,7 @@ export default function Account() {
           </div>
           <div className="auth-mode-content" key={mode}>
             <p className="eyebrow">{mode === "login" ? "Acesse seu espaço" : "Comece gratuitamente"}</p>
-            <h2>{mode === "login" ? "Bem-vindo de volta." : "Crie seu perfil Prontiva."}</h2>
+            <h2>{mode === "login" ? "Bem-vindo de volta." : "Crie seu perfil Orivexa."}</h2>
             <p className="account-copy">{mode === "login" ? "Entre para continuar suas ideias de onde parou." : "Crie seu perfil e tenha suas ferramentas sempre por perto."}</p>
             <form className="auth-form" onSubmit={submit}>
               {mode === "signup" && <label>Nome<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Como podemos chamar você?" required /></label>}
@@ -126,7 +126,7 @@ export default function Account() {
               <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar na minha conta" : "Criar minha conta"}<span className="button-arrow">→</span></Button>
             </form>
           </div>
-          <p className="account-legal">Ao continuar, você concorda com os termos de uso e a política de privacidade da Prontiva AI.</p>
+          <p className="account-legal">Ao continuar, você concorda com os termos de uso e a política de privacidade da Orivexa AI.</p>
         </section>
       </div>
     </main>

@@ -1,4 +1,4 @@
-# Arquitetura e direção visual — Prontiva AI
+# Arquitetura e direção visual — Orivexa AI
 
 ## Direções avaliadas
 - **Editorial Orbital** — 0,07: composição assimétrica, tipografia editorial e detalhes orbitais para comunicar descoberta.
@@ -17,7 +17,7 @@ Neo-SaaS claro e tecnológico: uma interface branca, precisa e acolhedora, com u
 4. Confiança por transparência: autenticação, anúncios e dependências externas são comunicados claramente.
 
 ## Filosofia de cor
-O branco e o azul muito claro criam uma superfície aberta e profissional, adequada ao público brasileiro e confortável em sessões longas. O azul elétrico comunica precisão, ação e tecnologia; lilás, ciano, rosa e âmbar aparecem apenas como códigos de categoria. A cor proprietária da marca é **Azul Prontiva**, um azul elétrico profundo usado em CTAs, focos, ícones e sinais de avanço.
+O branco e o azul muito claro criam uma superfície aberta e profissional, adequada ao público brasileiro e confortável em sessões longas. O azul elétrico comunica precisão, ação e tecnologia; lilás, ciano, rosa e âmbar aparecem apenas como códigos de categoria. A cor proprietária da marca é **Azul Orivexa**, um azul elétrico profundo usado em CTAs, focos, ícones e sinais de avanço.
 
 ## Paradigma de layout
 Composição em fluxo assimétrico: o hero combina headline, busca e um sinal editorial lateral; o catálogo usa cards com informação compacta; seções de processo usam linhas horizontais e numeração; a conta separa promessa e ação. Evitar uma sequência de grades uniformes, usando faixas de anúncio e painéis de destaque como pausas visuais.
@@ -34,7 +34,7 @@ Interações respondem em 150–250 ms: cards elevam poucos pixels, bordas ficam
 Usar sans-serif contemporânea e legível para interface, com peso 700 em títulos e 400–600 no corpo. Títulos têm escala forte e tracking apertado; microcopy é curto, direto e humano. Evitar tipografia futurista que prejudique acessibilidade.
 
 ## Essência da marca
-Prontiva AI reúne ferramentas práticas de IA para criadores, profissionais e pequenos negócios brasileiros que querem transformar uma ideia em algo utilizável rapidamente.
+Orivexa AI reúne ferramentas práticas de IA para criadores, profissionais e pequenos negócios brasileiros que querem transformar uma ideia em algo utilizável rapidamente.
 
 Personalidade: **prática, criativa, confiável**.
 
@@ -43,10 +43,10 @@ Headlines são confiantes e orientadas à ação. CTAs usam verbos claros. A com
 
 Exemplos:
 - “Comece com uma ideia. Saia com algo pronto para usar.”
-- “Escolha uma ferramenta e deixe a Prontiva organizar o próximo passo.”
+- “Escolha uma ferramenta e deixe a Orivexa organizar o próximo passo.”
 
 ## Wordmark e logo
-Wordmark “Prontiva” com o “i” tratado como uma faísca vertical; símbolo separado de balão/faisca para uso em avatar, favicon e navegação compacta. O logo funciona em uma cor, em azul Prontiva e sobre a superfície branca.
+Wordmark “Orivexa” com o “i” tratado como uma faísca vertical; símbolo separado de balão/faisca para uso em avatar, favicon e navegação compacta. O logo funciona em uma cor, em azul Orivexa e sobre a superfície branca.
 
 ## Arquitetura técnica
 - Frontend React + Vite + TypeScript, rotas estáveis e componentes reutilizáveis.

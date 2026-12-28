@@ -72,8 +72,8 @@ export function useAuth(options?: UseAuthOptions) {
   }, [loading, redirectOnUnauthenticated, redirectPath, user]);
 
   useEffect(() => {
-    if (user) localStorage.setItem("prontiva-user", JSON.stringify(user));
-    else localStorage.removeItem("prontiva-user");
+    if (user) localStorage.setItem("orivexa-user", JSON.stringify(user));
+    else localStorage.removeItem("orivexa-user");
   }, [user]);
 
   return {

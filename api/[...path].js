@@ -1165,7 +1165,7 @@ async function generateToolContent(input) {
   }
   try {
     const response = await callGroq(
-      `Voc\xEA \xE9 a Prontiva AI, uma assistente brasileira pr\xE1tica, criativa e confi\xE1vel. Responda em portugu\xEAs do Brasil. N\xE3o invente dados, clientes, estat\xEDsticas ou especifica\xE7\xF5es. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}`,
+      `Voc\xEA \xE9 a Orivexa AI, uma assistente brasileira pr\xE1tica, criativa e confi\xE1vel. Responda em portugu\xEAs do Brasil. N\xE3o invente dados, clientes, estat\xEDsticas ou especifica\xE7\xF5es. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}`,
       `Pedido principal:
 ${prompt}${context ? `
 

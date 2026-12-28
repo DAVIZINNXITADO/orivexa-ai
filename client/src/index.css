@@ -244,7 +244,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 
-/* Prontiva auth refresh: a calm, editorial workspace rather than a generic form. */
+/* Orivexa auth refresh: a calm, editorial workspace rather than a generic form. */
 .account-shell { position: relative; overflow: hidden; align-items: stretch; background: #f5f9ff; padding: 0; }
 .account-shell::before { content: ""; position: absolute; width: 620px; height: 620px; left: -180px; top: -220px; border-radius: 50%; background: radial-gradient(circle, rgba(83,157,255,.2), rgba(83,157,255,0) 68%); pointer-events: none; }
 .account-shell::after { content: ""; position: absolute; width: 580px; height: 580px; right: -240px; bottom: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(103,224,209,.13), rgba(103,224,209,0) 68%); pointer-events: none; }
@@ -320,7 +320,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 @keyframes auth-mode-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .auth-mode-content { animation: none; } }
 
-/* Final light Prontiva auth direction: inspired layout, original blue/white identity. */
+/* Final light Orivexa auth direction: inspired layout, original blue/white identity. */
 .auth-input-wrap { display: flex; min-height: 52px; align-items: center; gap: 11px; border: 1px solid #d7e4f3; border-radius: 12px; background: #fbfdff; padding: 0 12px; transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
 .auth-input-wrap:focus-within { border-color: #4b91e6; background: #fff; box-shadow: 0 0 0 4px rgba(75,145,230,.12); }
 .auth-input-wrap > svg { flex: 0 0 19px; color: #7d92af; }
