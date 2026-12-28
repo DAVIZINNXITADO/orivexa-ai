@@ -14,6 +14,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/login" component={Account} />
       <Route path="/conta" component={Account} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

@@ -25,7 +25,7 @@ export default function Account() {
   const resetPassword = async () => {
     if (!email) { setFormError("Digite seu e-mail para receber o link de recuperação."); return; }
     setBusy(true); setFormError(""); setMessage("");
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/conta` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/login` });
     if (error) setFormError(error.message);
     else setMessage("Enviamos um link de recuperação para seu e-mail.");
     setBusy(false);
@@ -83,7 +83,7 @@ export default function Account() {
     setBusy(true); setFormError("");
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/conta` },
+      options: { redirectTo: `${window.location.origin}/login` },
     });
     if (error) { setFormError(error.message); setBusy(false); }
   };
