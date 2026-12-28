@@ -8,14 +8,13 @@ import {
   ChevronDown,
   Menu,
   MessageSquareText,
-  Play,
   ShieldCheck,
   Sparkles,
   WandSparkles,
   X,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { MouseEvent, useState } from "react";
 import { Link } from "wouter";
 
 function Logo({ compact = false }: { compact?: boolean }) {
@@ -61,6 +60,11 @@ export default function Home() {
   const { user } = useAuth();
   const [mobileMenu, setMobileMenu] = useState(false);
   const workspacePath = user ? "/workspace" : "/login";
+  const scrollToTools = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    document.getElementById("recursos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", "#recursos");
+  };
 
   return (
     <div className="landing-shell">
@@ -101,7 +105,7 @@ export default function Home() {
               <p>Ferramentas práticas para transformar ideias soltas em textos, planos e decisões que você consegue usar de verdade.</p>
               <div className="landing-hero-actions">
                 <Link href={workspacePath} className="button-link primary-link">{user ? "Ir para o workspace" : "Começar gratuitamente"} <ArrowRight size={16} /></Link>
-                <a href="#como-funciona" className="landing-play-link"><span><Play size={13} fill="currentColor" /></span> Veja como funciona</a>
+                <a href="#recursos" className="landing-tools-link" onClick={scrollToTools}><span><ChevronDown size={15} /></span> Ver ferramentas</a>
               </div>
               <div className="landing-trust-row">
                 <span><ShieldCheck size={15} /> Sem cartão para começar</span>

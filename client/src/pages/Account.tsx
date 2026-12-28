@@ -108,9 +108,9 @@ export default function Account() {
             <span>Continuar com Google</span><span className="button-arrow">↗</span>
           </Button>
           <div className="auth-divider"><span>ou use seu e-mail</span></div>
-          <div className="auth-tabs" role="tablist" aria-label="Acesso à conta">
-            <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Entrar</button>
-            <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Criar conta</button>
+          <div className="auth-tabs" data-mode={mode} role="tablist" aria-label="Acesso à conta">
+            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Entrar</button>
+            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Criar conta</button>
           </div>
           <div className="auth-mode-content" key={mode}>
             <p className="eyebrow">{mode === "login" ? "Acesse seu espaço" : "Comece gratuitamente"}</p>
