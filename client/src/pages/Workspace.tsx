@@ -84,6 +84,27 @@ function parseInstagramResult(text: string): InstagramResult {
   return { title: firstLine?.replace(/^#+\s*/, '') || 'Legenda para Instagram', caption: rest.join('\n').replace(/^(?:LEGENDA|CAPTION)\s*:\s*/i, '').trim() || clean };
 }
 
+function cleanGeneratedText(text: string) {
+  return text.replace(/\*{1,3}|_{2,3}|`{1,3}/g, '').replace(/^\s*#{1,6}\s*/gm, '').replace(/^\s*[-•]\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, label: string) => void }) {
+  const lines = cleanGeneratedText(text).split('\n').map((line) => line.trim()).filter(Boolean);
+  const blocks: Array<{ label: string; body: string }> = [];
+  let current: { label: string; body: string[] } | null = null;
+  const marker = /^(PROPOSTA|IDEIA|OPÇÃO|OPCAO|ESPAÇO|ESPACO)\s*(\d+|UM|DOIS|TRÊS|TRES|QUATRO|CINCO)?\s*[:\-]?\s*(.*)$/i;
+  for (const line of lines) {
+    const match = line.match(marker);
+    if (match) {
+      if (current) blocks.push({ label: current.label, body: current.body.join('\n').trim() });
+      current = { label: `${match[1]}${match[2] ? ` ${match[2]}` : ''}`, body: match[3] ? [match[3]] : [] };
+    } else if (current) current.body.push(line);
+    else current = { label: 'Resultado', body: [line] };
+  }
+  if (current) blocks.push({ label: current.label, body: current.body.join('\n').trim() });
+  return <div className="workspace-clean-result">{blocks.filter((block) => block.body).map((block, index) => <article className="workspace-clean-card" key={`${block.label}-${index}`}><div><small>{block.label}</small><p>{block.body}</p></div><button onClick={() => onCopy(block.body, block.label)} aria-label={`Copiar ${block.label}`}><Copy size={15} /> Copiar</button></article>)}</div>;
+}
+
 function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [result, setResult] = useState<GenerationResult | null>(null);
@@ -138,7 +159,7 @@ function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void })
       </div>
       {result ? <div className="workspace-result">
         <div className="workspace-result-hero"><div className="workspace-result-orb"><Sparkles size={20} /></div><div><p className="workspace-tool-category">Resultado pronto</p><h3>{isInstagram ? 'Sua legenda está pronta para publicar' : 'Seu resultado'}</h3><span>Revise, copie e salve para usar quando quiser.</span></div></div>
-        {typeof result === 'string' ? <div className="workspace-result-text">{result}</div> : <div className="instagram-result-grid">
+	        {typeof result === 'string' ? <ResultBlocks text={result} onCopy={copyText} /> : <div className="instagram-result-grid">
           <section className="instagram-result-card"><div className="instagram-result-card-head"><div><small>TÍTULO DO POST</small><h4>{result.title}</h4></div><Button variant="ghost" size="icon" onClick={() => void copyText(result.title, 'Título')} aria-label="Copiar título"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(result.title, 'Título')}><Copy size={14} /> Copiar título</button></section>
           <section className="instagram-result-card instagram-caption-card"><div className="instagram-result-card-head"><div><small>LEGENDA</small><p>{result.caption}</p></div><Button variant="ghost" size="icon" onClick={() => void copyText(result.caption, 'Legenda')} aria-label="Copiar legenda"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(result.caption, 'Legenda')}><Copy size={14} /> Copiar legenda</button></section>
         </div>}
