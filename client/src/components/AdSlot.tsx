@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 type AdSlotProps = {
-  format: "banner-mobile" | "banner-wide" | "widget";
+	  format: "banner-mobile" | "banner-wide" | "widget" | "social";
   className?: string;
 };
 
@@ -10,7 +10,8 @@ type AdConfig = {
   width: number;
   height: number;
   src: string;
-  containerId?: string;
+	  containerId?: string;
+	  standalone?: boolean;
 };
 
 const configs: Record<AdSlotProps["format"], AdConfig> = {
@@ -26,12 +27,18 @@ const configs: Record<AdSlotProps["format"], AdConfig> = {
     height: 90,
     src: "https://bauval.org/22/713831b5efe59643c2a4d2bb02e0e36b",
   },
-  widget: {
+	  widget: {
     width: 320,
     height: 180,
     src: "https://bauval.org/21/9a31f43dd2edf4cb38a1e675e66ac45a",
-    containerId: "container-9a31f43dd2edf4cb38a1e675e66ac45a",
-  },
+	    containerId: "container-9a31f43dd2edf4cb38a1e675e66ac45a",
+	  },
+	  social: {
+	    width: 1,
+	    height: 1,
+	    src: "https://bauval.org/14/aae296d4511bbf481b9306bdf1a06056",
+	    standalone: true,
+	  },
 };
 
 export function AdSlot({ format, className = "" }: AdSlotProps) {
@@ -50,7 +57,7 @@ export function AdSlot({ format, className = "" }: AdSlotProps) {
         container.id = config.containerId;
         container.className = "ad-widget-frame";
         slot.appendChild(container);
-      } else {
+	      } else if (!config.standalone) {
         const win = window as Window & { atOptions?: Record<string, unknown> };
         win.atOptions = {
           key: config.key,
@@ -94,7 +101,7 @@ export function AdSlot({ format, className = "" }: AdSlotProps) {
       <div
         ref={slotRef}
         className="ad-slot-content"
-        style={{ minHeight: format === "widget" ? 180 : config.height }}
+	        style={{ minHeight: format === "widget" ? 180 : config.height }}
       />
     </aside>
   );
