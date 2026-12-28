@@ -257,7 +257,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .account-brand-mark { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border: 1px solid #a9d0ff; border-radius: 11px; background: linear-gradient(145deg, #e6f3ff, #2f80e7); color: #fff; box-shadow: 0 10px 25px rgba(45,116,222,.2); }
 .account-visual-copy { margin-top: 78px; }
 .account-visual-copy .eyebrow { margin-bottom: 16px; }
-.account-intro h1 { max-width: 590px; margin: 0; color: #122644; font-size: clamp(3.25rem, 6vw, 5.4rem); font-weight: 720; letter-spacing: -.085em; line-height: .94; }
+.account-intro h1 { max-width: 590px; margin: 0; color: #122644; font-size: clamp(3.25rem, 6vw, 5.4rem); font-weight: 720; letter-spacing: -.055em; line-height: 1.02; }
 .account-intro h1 span { background: linear-gradient(110deg, #1c65d6, #39a1ec); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .account-lead { max-width: 470px; margin-top: 25px; color: #647694; font-size: 16px; line-height: 1.75; }
 .account-signal { display: flex; align-items: stretch; gap: 14px; max-width: 350px; margin-top: 42px; color: #71829b; font-size: 12px; line-height: 1.55; }
@@ -265,12 +265,12 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .account-signal strong { display: block; margin-bottom: 3px; color: #234a7d; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 .account-benefits { gap: 11px; margin-top: 33px; font-size: 12px; }
 .account-card { align-self: center; border: 1px solid rgba(60,122,211,.2); border-radius: 28px; padding: 39px 38px 31px; background: rgba(255,255,255,.92); box-shadow: 0 28px 80px rgba(34,83,145,.13), 0 2px 8px rgba(34,83,145,.04); backdrop-filter: blur(18px); }
-.account-card h2 { font-size: 31px; letter-spacing: -.065em; }
+.account-card h2 { font-size: 31px; letter-spacing: -.035em; line-height: 1.14; }
 .account-copy { max-width: 340px; font-size: 13px; }
 .auth-tabs { display: inline-flex; gap: 4px; margin-bottom: 29px; border: 1px solid #dce8f8; border-radius: 10px; padding: 4px; background: #f4f8fd; }
 .auth-tabs button { border: 0; border-radius: 7px; background: transparent; padding: 8px 15px; color: #8593aa; font-size: 12px; font-weight: 750; }
 .auth-tabs button.active { background: #fff; color: #246ccd; box-shadow: 0 3px 9px rgba(42,95,162,.1); }
-.auth-form { display: grid; gap: 14px; margin-top: 25px; }
+.auth-form { display: grid; gap: 16px; margin-top: 25px; }
 .auth-form label { display: grid; gap: 7px; color: #334c70; font-size: 12px; font-weight: 750; }
 .auth-form input { width: 100%; min-height: 47px; border: 1px solid #d7e4f3; border-radius: 11px; outline: none; background: #fbfdff; padding: 0 13px; color: #1a2e4d; font: inherit; font-weight: 500; transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
 .auth-form input::placeholder { color: #a1afc1; font-weight: 450; }
@@ -312,8 +312,8 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .button-arrow { margin-left: auto; color: #6295d6; font-size: 18px; font-weight: 500; transition: transform 180ms ease; }
 .provider-button:hover .button-arrow { transform: translate(2px, -2px); }
 .account-card > .auth-divider { margin: 23px 0 16px; }
-.auth-tabs { display: flex; width: 100%; align-items: center; gap: 0; margin: 0 0 28px; border: 1px solid #d6e4f5; border-radius: 14px; padding: 5px; background: #f2f7fd; }
-.auth-tabs button { position: relative; z-index: 1; flex: 1; min-height: 43px; border-radius: 10px; color: #7e8da5; font-size: 13px; transition: color 220ms ease, background 220ms ease, box-shadow 220ms ease, transform 220ms ease; }
+.auth-tabs { display: flex; width: fit-content; min-width: 250px; align-items: center; gap: 3px; margin: 0 0 28px; border: 1px solid #d6e4f5; border-radius: 12px; padding: 3px; background: #f2f7fd; }
+.auth-tabs button { position: relative; z-index: 1; flex: 1; min-width: 120px; min-height: 39px; border-radius: 9px; color: #7e8da5; font-size: 13px; transition: color 220ms ease, background 220ms ease, box-shadow 220ms ease, transform 220ms ease; }
 .auth-tabs button:hover { color: #2a6dc3; }
 .auth-tabs button.active { background: #fff; color: #155fc3; box-shadow: 0 5px 14px rgba(45,100,169,.12); transform: translateY(-1px); }
 .auth-mode-content { animation: auth-mode-in 300ms cubic-bezier(.2,.8,.2,1) both; }
@@ -324,7 +324,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .auth-input-wrap { display: flex; min-height: 52px; align-items: center; gap: 11px; border: 1px solid #d7e4f3; border-radius: 12px; background: #fbfdff; padding: 0 12px; transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
 .auth-input-wrap:focus-within { border-color: #4b91e6; background: #fff; box-shadow: 0 0 0 4px rgba(75,145,230,.12); }
 .auth-input-wrap > svg { flex: 0 0 19px; color: #7d92af; }
-.auth-form input, .auth-input-wrap input { min-height: 49px; border: 0; background: transparent; padding: 0; color: #1a2e4d; font-size: 14px; box-shadow: none; }
+.auth-input-wrap input { min-height: 49px; border: 0; background: transparent; padding: 0; color: #1a2e4d; font-size: 14px; box-shadow: none; }
 .auth-input-wrap input:focus { border: 0; box-shadow: none; }
 .auth-input-wrap input::placeholder { color: #9aaabd; }
 .auth-input-wrap .password-field { flex: 1; }
