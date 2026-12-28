@@ -54,30 +54,33 @@ async function generate(input: GenerateInput, env: Env) {
   if (prompt.length < 3) throw new Error("Descreva um pouco melhor o que você precisa.");
   if (!env.CF_AI_API_TOKEN) throw new Error("Workers AI não configurado.");
 
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${encodeURIComponent(MODEL)}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${env.CF_AI_API_TOKEN}` },
-    body: JSON.stringify({
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${encodeURIComponent(MODEL)}`;
+  const headers = { "content-type": "application/json", authorization: `Bearer ${env.CF_AI_API_TOKEN}` };
+  const requestBody = {
       messages: [
         { role: "system", content: `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}` },
         { role: "user", content: `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}` },
-	      ],
-	      temperature: 0.7,
-	      max_completion_tokens: 1200,
-	      chat_template_kwargs: { enable_thinking: false },
-	    }),
-  });
-
-	  const rawPayload = await response.text();
+      ],
+      temperature: 0.7,
+      max_completion_tokens: 1200,
+      chat_template_kwargs: { enable_thinking: false },
+  };
+	  let response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(requestBody) });
+	  let rawPayload = await response.text();
 	  if (!response.ok) {
-	    let providerCode = "unknown";
-	    try {
-	      const parsed = JSON.parse(rawPayload) as { errors?: Array<{ code?: unknown }> };
-	      providerCode = typeof parsed.errors?.[0]?.code === "number" ? String(parsed.errors[0].code) : providerCode;
-	    } catch {
-	      // Mantém um diagnóstico seguro mesmo quando o provedor não retorna JSON.
+	    const simplePrompt = `${requestBody.messages[0].content}\n\n${requestBody.messages[1].content}`;
+	    response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify({ prompt: simplePrompt, max_completion_tokens: 1200, chat_template_kwargs: { enable_thinking: false } }) } );
+	    rawPayload = await response.text();
+	    if (!response.ok) {
+	      let providerCode = "unknown";
+	      try {
+	        const parsed = JSON.parse(rawPayload) as { errors?: Array<{ code?: unknown }> };
+        providerCode = typeof parsed.errors?.[0]?.code === "number" ? String(parsed.errors[0].code) : providerCode;
+      } catch {
+        // Mantém um diagnóstico seguro mesmo quando o provedor não retorna JSON.
+      }
+      throw new Error(`workers_ai_http_${response.status}_${providerCode}`);
 	    }
-	    throw new Error(`workers_ai_http_${response.status}_${providerCode}`);
 	  }
 	  const payload = JSON.parse(rawPayload) as { result?: AiResult } & AiResult;
   const directText = typeof payload.result?.response === "string" ? payload.result.response : "";
@@ -110,7 +113,7 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
   } catch (error) {
     console.error("[AI] generation_failed", error instanceof Error ? error.message : "unknown");
 	    const detail = error instanceof Error ? error.message : "unknown";
-	    if (direct) return json({ message: "A geração não ficou disponível agora.", detail }, { status: 500 });
+    if (direct) return json({ message: `A geração não ficou disponível agora. Código: ${detail}`, detail }, { status: 500 });
     return trpcError("A geração não ficou disponível agora. Tente novamente em instantes.", "INTERNAL_SERVER_ERROR", 500);
   }
 };
