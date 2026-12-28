@@ -16,12 +16,13 @@ const TOOL_INSTRUCTIONS: Record<string, string> = {
 	  roteiros: "Crie 3 opções de roteiro diferentes, cada uma com abertura, desenvolvimento, encerramento e indicações de cena.",
 };
 
-type Env = { CF_AI_API_TOKEN?: string };
+type Env = { CF_AI_API_TOKEN?: string; SUPABASE_SERVICE_ROLE_KEY?: string };
 type GenerateInput = { toolId?: unknown; prompt?: unknown; context?: unknown };
 
 type AiResult = {
   response?: unknown;
   choices?: Array<{ message?: { content?: unknown } }>;
+  usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown };
 };
 
 function json(data: unknown, init?: ResponseInit) {
@@ -36,13 +37,50 @@ function trpcError(message: string, code: string, status: number) {
   return json(error, { status });
 }
 
-async function isAuthenticated(request: Request) {
+async function getAuthenticatedUserId(request: Request) {
   const authorization = request.headers.get("authorization");
-  if (!authorization?.startsWith("Bearer ")) return false;
+  if (!authorization?.startsWith("Bearer ")) return null;
   const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, authorization },
   });
-  return response.ok;
+  if (!response.ok) return null;
+  const user = await response.json() as { id?: unknown };
+  return typeof user.id === "string" ? user.id : null;
+}
+
+async function recordAiUsage(input: {
+  env: Env;
+  userId: string;
+  tool: string;
+  model: string;
+  usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
+}) {
+  if (!input.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.error("[Analytics] ai_usage_not_configured");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_ai_usage`, {
+      method: "POST",
+      headers: {
+        apikey: input.env.SUPABASE_SERVICE_ROLE_KEY,
+        authorization: `Bearer ${input.env.SUPABASE_SERVICE_ROLE_KEY}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        p_user_id: input.userId,
+        p_tool: input.tool,
+        p_prompt_tokens: input.usage.prompt_tokens,
+        p_completion_tokens: input.usage.completion_tokens,
+        p_total_tokens: input.usage.total_tokens,
+        p_model: input.model,
+      }),
+    });
+    if (!response.ok) console.error(`[Analytics] ai_usage_write_failed (${response.status})`);
+  } catch (error) {
+    console.error("[Analytics] ai_usage_write_failed", error instanceof Error ? error.name : "unknown");
+  }
 }
 
 async function generate(input: GenerateInput, env: Env) {
@@ -88,7 +126,15 @@ async function generate(input: GenerateInput, env: Env) {
   const nestedChatText = typeof payload.result?.choices?.[0]?.message?.content === "string" ? payload.result.choices[0].message.content : "";
   const text = (directText || chatText || nestedChatText).trim();
   if (!text) throw new Error("empty_workers_ai_response");
-  return { text, model: MODEL };
+	  const usage = payload.result?.usage ?? payload.usage;
+	  const promptTokens = typeof usage?.prompt_tokens === "number" ? usage.prompt_tokens : 0;
+	  const completionTokens = typeof usage?.completion_tokens === "number" ? usage.completion_tokens : 0;
+	  const totalTokens = typeof usage?.total_tokens === "number" ? usage.total_tokens : promptTokens + completionTokens;
+	  return {
+	    text,
+	    model: MODEL,
+	    usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens, total_tokens: totalTokens },
+	  };
 }
 
 export const onRequest = async ({ request, env }: { request: Request; env: Env }) => {
@@ -100,13 +146,17 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
   }
   if (request.method !== "POST") return json({ error: "Method not allowed" }, { status: 405 });
   const batch = url.searchParams.get("batch") === "1";
-  if (!(await isAuthenticated(request))) return trpcError("Please login (10001)", "UNAUTHORIZED", 401);
+  const userId = await getAuthenticatedUserId(request);
+  if (!userId) return trpcError("Please login (10001)", "UNAUTHORIZED", 401);
 
   try {
     const body = await request.json();
     const inputParam = url.searchParams.get("input");
     const envelope = inputParam ? JSON.parse(inputParam)?.["0"] : batch ? body?.["0"] : body;
-    const result = await generate(direct ? body : envelope?.json ?? envelope ?? {}, env);
+    const input = direct ? body : envelope?.json ?? envelope ?? {};
+    const result = await generate(input, env);
+    const toolId = typeof input?.toolId === "string" ? input.toolId : "unknown";
+    await recordAiUsage({ env, userId, tool: toolId, model: MODEL, usage: result.usage });
     if (direct) return json(result);
     const response = { result: { data: { json: result } } };
     return json(response);
