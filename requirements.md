@@ -12,12 +12,12 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 - Endereço público principal: `https://orivexa-ai.pages.dev`; Vercel permanece apenas como infraestrutura técnica.
 
 ## Primeira versão funcional
-- Landing page com proposta de valor, busca, categorias, ferramentas populares, benefícios, planos, rodapé institucional e CTAs para conta.
+- Landing page pública em `/` com proposta de valor, benefícios, fluxo de uso, planos, rodapé institucional e CTAs para conta; a busca e o catálogo interativo vivem no workspace autenticado.
 - Catálogo inicial com dez ferramentas: legendas para Instagram, ideias para vídeos, nomes para empresas, descrições de produtos, mensagens profissionais, textos, títulos, assistente, ideias de negócios e roteiros.
 - Cada ferramenta deve ter formulário, estados de carregamento/erro, área de resultado, copiar e gerar novamente.
 - A geração de IA deve usar o backend real, sem respostas fictícias e sem chaves no frontend.
 - Conta acessível em `/conta`, com entrada/criação via provedores OAuth habilitados pela plataforma, perfil autenticado e logout. O produto não promete senha própria quando essa modalidade não está configurada.
-- Dashboard com menu lateral, busca, favoritos, histórico e indicador de créditos permanece como próxima etapa de produto.
+- Workspace autenticado em `/workspace` com menu lateral, busca, favoritos, categorias, indicador de créditos e catálogo de ferramentas; histórico e configurações podem permanecer sinalizados como próximos recursos.
 - Planos Gratuito, Pro e Premium com limites configuráveis; pagamentos reais permanecem desativados até aprovação e credenciais.
 - Área administrativa com proteção real por permissões, usuários, consumo, limites, ferramentas, anúncios e estatísticas.
 - Persistência preparada para usuários, perfis, planos, assinaturas, ferramentas, gerações, créditos, consumo de API, configurações e logs administrativos.

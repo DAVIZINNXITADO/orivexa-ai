@@ -9,11 +9,13 @@ import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Account from "./pages/Account";
 import Home from "./pages/Home";
+import Workspace from "./pages/Workspace";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/workspace" component={Workspace} />
       <Route path="/login" component={Account} />
       <Route path="/conta" component={Account} />
       <Route path="/404" component={NotFound} />

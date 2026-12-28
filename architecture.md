@@ -55,6 +55,12 @@ Wordmark “Orivexa” com o “i” tratado como uma faísca vertical; símbolo
 - Autenticação baseada no OAuth suportado pelo starter, com roles `user`/`admin` e verificações server-side.
 - Camada de domínio para ferramentas e geração: validação, autorização, créditos, adapter de provedor, persistência de histórico e telemetria segura.
 - Chaves de provedores em secrets; nenhum segredo no bundle do navegador.
-- `public/manus-routes.json` mantido sincronizado com `/` e `/conta`.
+- `public/manus-routes.json` mantido sincronizado com `/`, `/login`, `/workspace` e o alias legado `/conta`.
 - `AdSlot` concentra os scripts de publicidade de terceiros e só os carrega quando o slot se aproxima da viewport.
 - Testes direcionados para limites, permissões, estados de ferramenta e contratos de API.
+
+## Evolução de produto — landing e workspace
+
+- `/` é uma landing page pública, com narrativa curta, prévia visual do produto, recursos, processo, planos e chamadas para ação.
+- `/workspace` é a área autenticada de trabalho: navegação lateral persistente, busca duplicada no topo e no catálogo, filtros por categoria, favoritos, créditos e geração real de IA.
+- O login continua em `/login`; após autenticar, a conta aponta para o workspace. `/conta` permanece somente como alias de compatibilidade.

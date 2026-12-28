@@ -43,13 +43,13 @@ export default function Account() {
           <span className="account-icon"><Sparkles size={22} /></span>
           <p className="eyebrow">Conta ativa</p>
           <h1>Olá, {user.name.split(" ")[0] || "criador"}.</h1>
-          <p className="account-lead">Seu perfil está salvo com segurança. Escolha uma ferramenta para começar.</p>
+          <p className="account-lead">Seu perfil está salvo com segurança. Abra seu workspace para continuar criando.</p>
           <div className="account-summary">
             <div><span>Nome</span><strong>{user.name}</strong></div>
             <div><span>E-mail</span><strong>{user.email}</strong></div>
           </div>
           <div className="account-actions">
-            <Link href="/" className="button-link primary-link">Explorar ferramentas</Link>
+            <Link href="/workspace" className="button-link primary-link">Abrir workspace</Link>
             <Button variant="outline" className="outline-button" onClick={() => void logout()}><LogOut size={16} /> Sair da conta</Button>
           </div>
         </div>

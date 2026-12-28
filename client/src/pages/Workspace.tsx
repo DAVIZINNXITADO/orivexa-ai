@@ -1,0 +1,84 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Copy,
+  Feather,
+  FileText,
+  Grid2X2,
+  HelpCircle,
+  History,
+  Lightbulb,
+  Loader2,
+  LogOut,
+  Menu,
+  MessageSquareText,
+  Search,
+  Settings2,
+  Sparkles,
+  Target,
+  WandSparkles,
+  X,
+  Zap,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { FormEvent, useMemo, useState } from "react";
+import { Link } from "wouter";
+import { toast } from "sonner";
+
+type Tool = { id: string; name: string; description: string; category: string; icon: LucideIcon; accent: string; fields: string[] };
+
+const tools: Tool[] = [
+  { id: "legendas", name: "Legendas para Instagram", description: "Transforme uma ideia em uma legenda com a sua voz.", category: "Conteúdo", icon: Feather, accent: "violet", fields: ["Sobre o que é o post?", "Tom da legenda"] },
+  { id: "videos", name: "Ideias para vídeos", description: "Destrave pautas, ganchos e formatos para o seu próximo vídeo.", category: "Conteúdo", icon: WandSparkles, accent: "blue", fields: ["Nicho ou tema", "Onde você vai publicar?"] },
+  { id: "nomes", name: "Nomes para empresas", description: "Explore nomes memoráveis para marcas que ainda estão nascendo.", category: "Negócios", icon: Target, accent: "pink", fields: ["O que a empresa faz?", "Personalidade da marca"] },
+  { id: "produtos", name: "Descrição de produtos", description: "Apresente benefícios com clareza para vender melhor.", category: "Negócios", icon: FileText, accent: "cyan", fields: ["Nome e detalhes do produto", "Perfil do cliente"] },
+  { id: "profissionais", name: "Mensagens profissionais", description: "Escreva com firmeza, contexto e cuidado em poucos minutos.", category: "Produtividade", icon: MessageSquareText, accent: "amber", fields: ["Qual é a situação?", "Para quem você vai enviar?"] },
+  { id: "textos", name: "Gerador de textos", description: "Comece rascunhos, posts e textos do zero com mais direção.", category: "Conteúdo", icon: FileText, accent: "violet", fields: ["O que você quer escrever?", "Tamanho aproximado"] },
+  { id: "titulos", name: "Títulos chamativos", description: "Encontre ângulos que fazem a pessoa querer continuar lendo.", category: "Conteúdo", icon: Zap, accent: "blue", fields: ["Tema ou promessa", "Formato do conteúdo"] },
+  { id: "assistente", name: "Assistente Orivexa", description: "Converse para organizar ideias, tarefas e próximos passos.", category: "Produtividade", icon: Sparkles, accent: "pink", fields: ["O que você quer resolver hoje?"] },
+  { id: "negocios", name: "Ideias de negócios", description: "Cruze seus interesses com problemas reais que merecem solução.", category: "Negócios", icon: Lightbulb, accent: "amber", fields: ["Seus interesses ou habilidades", "Quanto tempo você tem?"] },
+  { id: "roteiros", name: "Roteiros para vídeos", description: "Estruture começo, meio e fim para gravar com confiança.", category: "Conteúdo", icon: FileText, accent: "cyan", fields: ["Tema do vídeo", "Duração desejada"] },
+];
+
+const categories = ["Tudo", "Conteúdo", "Negócios", "Produtividade"];
+
+function WorkspaceLogo() {
+  return <Link href="/" className="workspace-logo" aria-label="Voltar para a home"><span className="brand-mark"><Sparkles size={16} /></span><span className="brand-wordmark">orivexa<span>.ai</span></span></Link>;
+}
+
+function ToolCard({ tool, favorite, onFavorite, onSelect }: { tool: Tool; favorite: boolean; onFavorite: () => void; onSelect: () => void }) {
+  const Icon = tool.icon;
+  return <article className="workspace-tool-card"><div className="workspace-tool-card-top"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><button className={`workspace-favorite ${favorite ? "active" : ""}`} onClick={onFavorite} aria-label={favorite ? `Remover ${tool.name} dos favoritos` : `Favoritar ${tool.name}`}>★</button></div><p className="workspace-tool-category">{tool.category}</p><h3>{tool.name}</h3><p>{tool.description}</p><button className="workspace-tool-action" onClick={onSelect}>Abrir ferramenta <ArrowRight size={15} /></button></article>;
+}
+
+function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void }) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [result, setResult] = useState("");
+  const generation = trpc.tools.generate.useMutation({ onSuccess: (data) => setResult(data.text) });
+  const Icon = tool.icon;
+  const submit = async (event: FormEvent) => { event.preventDefault(); const [prompt, ...context] = tool.fields.map((field) => values[field] ?? ""); await generation.mutateAsync({ toolId: tool.id, prompt, context: context.filter(Boolean).join("\n") }); };
+  const copyResult = async () => { if (!result) return; await navigator.clipboard.writeText(result); toast.success("Resultado copiado"); };
+  return <div className="workspace-modal-backdrop" role="dialog" aria-modal="true" aria-label={tool.name}><div className="workspace-generation-panel"><div className="workspace-panel-header"><div className="workspace-panel-title"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div><p className="workspace-tool-category">{tool.category}</p><h2>{tool.name}</h2></div></div><Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar"><X size={18} /></Button></div>{result ? <div className="workspace-result"><div className="workspace-result-top"><span><Sparkles size={18} /></span><Button variant="ghost" size="icon" onClick={copyResult} aria-label="Copiar resultado"><Copy size={17} /></Button></div><h3>Seu resultado</h3><div className="workspace-result-text">{result}</div><div className="workspace-panel-actions"><Button variant="outline" className="outline-button" onClick={() => setResult("")}>Gerar novamente</Button><Button variant="ghost" onClick={onClose}>Fechar</Button></div></div> : <form onSubmit={submit} className="workspace-generation-form"><p>Conte um pouco do que você precisa. A Orivexa usa seu contexto para preparar uma resposta editável.</p>{tool.fields.map((field, index) => <label key={field}>{field}{index === 0 ? <textarea required rows={4} value={values[field] ?? ""} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Escreva com suas palavras..." /> : <Input required value={values[field] ?? ""} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Digite aqui" />}</label>)}{generation.error && <p className="workspace-error">{generation.error.message}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={generation.isPending}>{generation.isPending ? <><Loader2 size={16} className="animate-spin" /> Gerando...</> : <><WandSparkles size={16} /> Gerar com IA</>}</Button></div></form>}</div></div>;
+}
+
+export default function Workspace() {
+  const { user, loading, logout } = useAuth({ redirectOnUnauthenticated: true, redirectPath: "/login" });
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("Tudo");
+  const [selectedTool, setSelectedTool] = useState<Tool | null>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [activeView, setActiveView] = useState("Todas as ferramentas");
+  const [mobileSidebar, setMobileSidebar] = useState(false);
+  const filteredTools = useMemo(() => tools.filter((tool) => { const matchesCategory = category === "Tudo" || tool.category === category; const matchesView = activeView !== "Favoritos" || favorites.includes(tool.id); const needle = query.toLocaleLowerCase("pt-BR"); return matchesCategory && matchesView && (!needle || `${tool.name} ${tool.description}`.toLocaleLowerCase("pt-BR").includes(needle)); }), [activeView, category, favorites, query]);
+  const toggleFavorite = (id: string) => setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+
+  if (loading || !user) return <main className="workspace-loading"><div><Sparkles size={22} /><p>Preparando seu workspace...</p></div></main>;
+
+  return <div className="workspace-shell"><aside className={`workspace-sidebar ${mobileSidebar ? "open" : ""}`}><div className="workspace-sidebar-top"><WorkspaceLogo /><button className="workspace-close-sidebar" onClick={() => setMobileSidebar(false)} aria-label="Fechar menu"><X size={18} /></button></div><div className="workspace-profile"><span>{user.name.slice(0, 1).toUpperCase()}</span><div><strong>{user.name.split(" ")[0] || "Criador"}</strong><small>Plano gratuito</small></div><ChevronRight size={15} /></div><nav className="workspace-nav" aria-label="Workspace"><p>SEU ESPAÇO</p><button className={activeView === "Todas as ferramentas" ? "active" : ""} onClick={() => { setActiveView("Todas as ferramentas"); setMobileSidebar(false); }}><Grid2X2 size={17} /> Todas as ferramentas</button><button className={activeView === "Favoritos" ? "active" : ""} onClick={() => { setActiveView("Favoritos"); setMobileSidebar(false); }}><span className="workspace-nav-star">★</span> Favoritos <em>{favorites.length}</em></button><button className="workspace-nav-disabled" disabled><History size={17} /> Histórico <small>Em breve</small></button><p className="workspace-nav-divider">CONTA</p><button className="workspace-nav-disabled" disabled><Settings2 size={17} /> Configurações <small>Em breve</small></button><button className="workspace-nav-disabled" disabled><HelpCircle size={17} /> Ajuda <small>Em breve</small></button></nav><div className="workspace-sidebar-bottom"><div className="workspace-credit"><span><Zap size={14} /> Créditos disponíveis</span><strong>10 <small>/ 10</small></strong><div><i /></div><p>Renova no próximo ciclo</p></div><button className="workspace-logout" onClick={() => void logout()}><LogOut size={16} /> Sair da conta</button></div></aside><div className="workspace-content"><header className="workspace-topbar"><button className="workspace-menu" onClick={() => setMobileSidebar(true)} aria-label="Abrir menu"><Menu size={20} /></button><div className="workspace-breadcrumb"><Link href="/">Orivexa AI</Link><ChevronRight size={14} /><strong>Workspace</strong></div><div className="workspace-topbar-actions"><div className="workspace-topbar-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar ferramenta" /><kbd>⌘ K</kbd></div><span className="workspace-topbar-avatar">{user.name.slice(0, 1).toUpperCase()}</span></div></header><main className="workspace-main"><section className="workspace-welcome"><div><span className="workspace-status"><i /> IA disponível</span><h1>Olá, {user.name.split(" ")[0] || "criador"}.<br /><span>O que vamos criar hoje?</span></h1><p>Escolha um ponto de partida e deixe a Orivexa organizar o próximo passo.</p></div><div className="workspace-welcome-art"><div><Sparkles size={20} /><span>IDEIAS EM<br />MOVIMENTO</span></div><b /><b /><b /></div></section><section className="workspace-summary"><div><span>Seu espaço</span><strong>{tools.length} ferramentas</strong><small>para conteúdo, negócios e produtividade</small></div><div><span>Favoritos</span><strong>{favorites.length || "—"}</strong><small>atalhos salvos por você</small></div><div><span>Última atividade</span><strong>Comece agora</strong><small>seu histórico aparecerá aqui</small></div></section><section className="workspace-catalog"><div className="workspace-catalog-heading"><div><p className="eyebrow">Catálogo Orivexa</p><h2>{activeView}</h2></div><span>{filteredTools.length} {filteredTools.length === 1 ? "ferramenta" : "ferramentas"}</span></div><div className="workspace-filters"><div className="workspace-filter-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Encontre uma ferramenta..." /></div><div className="workspace-category-tabs">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div></div>{filteredTools.length ? <div className="workspace-tool-grid">{filteredTools.map((tool) => <ToolCard key={tool.id} tool={tool} favorite={favorites.includes(tool.id)} onFavorite={() => toggleFavorite(tool.id)} onSelect={() => setSelectedTool(tool)} />)}</div> : <div className="workspace-empty"><Sparkles size={22} /><h3>Nenhuma ferramenta encontrada</h3><p>Tente outro termo ou salve uma ferramenta nos favoritos para vê-la aqui.</p><button onClick={() => { setQuery(""); setCategory("Tudo"); setActiveView("Todas as ferramentas"); }}>Limpar filtros</button></div>}</section></main></div>{selectedTool && <GenerationPanel tool={selectedTool} onClose={() => setSelectedTool(null)} />}</div>;
+}
