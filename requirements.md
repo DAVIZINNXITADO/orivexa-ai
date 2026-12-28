@@ -9,7 +9,7 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 - Interface em português brasileiro.
 - Tema claro, branco/off-white, moderno e futurista, com bordas azuis, gradientes controlados e sombras discretas.
 - Layout responsivo, mobile-first, acessível e com animações suaves.
-- Endereço público principal: `https://prontiva-ai.pages.dev`; Vercel permanece apenas como infraestrutura técnica.
+- Endereço público principal: `https://orivexa-ai.pages.dev`; Vercel permanece apenas como infraestrutura técnica.
 
 ## Primeira versão funcional
 - Landing page com proposta de valor, busca, categorias, ferramentas populares, benefícios, planos, rodapé institucional e CTAs para conta.
