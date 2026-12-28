@@ -61,10 +61,11 @@ async function generate(input: GenerateInput, env: Env) {
       messages: [
         { role: "system", content: `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. ${instruction}` },
         { role: "user", content: `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}` },
-      ],
-      temperature: 0.7,
-      max_tokens: 700,
-    }),
+	      ],
+	      temperature: 0.7,
+	      max_completion_tokens: 1200,
+	      chat_template_kwargs: { enable_thinking: false },
+	    }),
   });
 
   if (!response.ok) throw new Error(`workers_ai_http_${response.status}`);
