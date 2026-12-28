@@ -32,7 +32,7 @@ export default function Account() {
   };
 
   if (loading) {
-    return <main className="account-shell"><div className="account-card account-loading">Carregando sua conta...</div></main>;
+    return <main className="account-shell"><div className="account-card account-loading">Carregando...</div></main>;
   }
 
   if (user) {
@@ -41,7 +41,7 @@ export default function Account() {
         <div className="account-card account-profile">
           <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para a Orivexa</Link>
           <span className="account-icon"><Sparkles size={22} /></span>
-          <p className="eyebrow">Conta ativa</p>
+          <p className="eyebrow">Login ativo</p>
           <h1>Olá, {user.name.split(" ")[0] || "criador"}.</h1>
           <p className="account-lead">Seu perfil está salvo com segurança. Escolha uma ferramenta para começar.</p>
           <div className="account-summary">
@@ -50,7 +50,7 @@ export default function Account() {
           </div>
           <div className="account-actions">
             <Link href="/" className="button-link primary-link">Explorar ferramentas</Link>
-            <Button variant="outline" className="outline-button" onClick={() => void logout()}><LogOut size={16} /> Sair da conta</Button>
+            <Button variant="outline" className="outline-button" onClick={() => void logout()}><LogOut size={16} /> Sair</Button>
           </div>
         </div>
       </main>
@@ -108,9 +108,9 @@ export default function Account() {
             <span>Continuar com Google</span><span className="button-arrow">↗</span>
           </Button>
           <div className="auth-divider"><span>ou use seu e-mail</span></div>
-          <div className="auth-tabs" role="tablist" aria-label="Acesso à conta">
-            <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Entrar</button>
-            <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Criar conta</button>
+          <div className="auth-tabs" role="tablist" aria-label="Login">
+            <button className={mode === "login" ? "active" : ""} onClick={() => setMode("login")}>Login</button>
+            <button className={mode === "signup" ? "active" : ""} onClick={() => setMode("signup")}>Sign up</button>
           </div>
           <div className="auth-mode-content" key={mode}>
             <p className="eyebrow">{mode === "login" ? "Acesse seu espaço" : "Comece gratuitamente"}</p>
@@ -123,7 +123,7 @@ export default function Account() {
               {mode === "login" && <button type="button" className="forgot-password" onClick={() => void resetPassword()}>Esqueci minha senha</button>}
               {formError && <p className="auth-error">{formError}</p>}
               {message && <p className="auth-success">{message}</p>}
-              <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar na minha conta" : "Criar minha conta"}<span className="button-arrow">→</span></Button>
+              <Button type="submit" className="provider-button primary-provider" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Log in" : "Sign up"}<span className="button-arrow">→</span></Button>
             </form>
           </div>
           <p className="account-legal">Ao continuar, você concorda com os termos de uso e a política de privacidade da Orivexa AI.</p>
