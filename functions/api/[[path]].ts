@@ -68,8 +68,18 @@ async function generate(input: GenerateInput, env: Env) {
 	    }),
   });
 
-  if (!response.ok) throw new Error(`workers_ai_http_${response.status}`);
-  const payload = (await response.json()) as { result?: AiResult } & AiResult;
+	  const rawPayload = await response.text();
+	  if (!response.ok) {
+	    let providerCode = "unknown";
+	    try {
+	      const parsed = JSON.parse(rawPayload) as { errors?: Array<{ code?: unknown }> };
+	      providerCode = typeof parsed.errors?.[0]?.code === "number" ? String(parsed.errors[0].code) : providerCode;
+	    } catch {
+	      // Mantém um diagnóstico seguro mesmo quando o provedor não retorna JSON.
+	    }
+	    throw new Error(`workers_ai_http_${response.status}_${providerCode}`);
+	  }
+	  const payload = JSON.parse(rawPayload) as { result?: AiResult } & AiResult;
   const directText = typeof payload.result?.response === "string" ? payload.result.response : "";
   const chatText = typeof payload.choices?.[0]?.message?.content === "string" ? payload.choices[0].message.content : "";
   const nestedChatText = typeof payload.result?.choices?.[0]?.message?.content === "string" ? payload.result.choices[0].message.content : "";
@@ -99,7 +109,8 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
     return json(response);
   } catch (error) {
     console.error("[AI] generation_failed", error instanceof Error ? error.message : "unknown");
-    if (direct) return json({ message: "A geração não ficou disponível agora. Tente novamente em instantes." }, { status: 500 });
+	    const detail = error instanceof Error ? error.message : "unknown";
+	    if (direct) return json({ message: "A geração não ficou disponível agora.", detail }, { status: 500 });
     return trpcError("A geração não ficou disponível agora. Tente novamente em instantes.", "INTERNAL_SERVER_ERROR", 500);
   }
 };

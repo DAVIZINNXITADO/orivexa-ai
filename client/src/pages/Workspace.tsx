@@ -56,8 +56,8 @@ async function generateTool(input: { toolId: string; prompt: string; context?: s
     credentials: "include",
     body: JSON.stringify(input),
   });
-  const payload = (await response.json().catch(() => ({}))) as { text?: string; message?: string };
-  if (!response.ok || typeof payload.text !== "string") throw new Error(payload.message || "A geração não ficou disponível agora. Tente novamente em instantes.");
+	  const payload = (await response.json().catch(() => ({}))) as { text?: string; message?: string; detail?: string };
+	  if (!response.ok || typeof payload.text !== "string") throw new Error([payload.message, payload.detail].filter(Boolean).join(" ") || "A geração não ficou disponível agora. Tente novamente em instantes.");
   return payload;
 }
 
