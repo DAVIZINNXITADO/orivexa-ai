@@ -16,6 +16,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/workspace" component={Workspace} />
+      <Route path="/workspace/:toolId" component={Workspace} />
       <Route path="/login" component={Account} />
       <Route path="/conta" component={Account} />
       <Route path="/404" component={NotFound} />

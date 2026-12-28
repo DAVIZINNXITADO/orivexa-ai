@@ -538,7 +538,11 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .workspace-favorite:hover, .workspace-favorite.active { color: #e0ad36; }
 .workspace-tool-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 22px; }
 .workspace-tool-card-meta .workspace-tool-category { margin-top: 0; }
-.workspace-tool-badge { border: 1px solid #d8e8fa; border-radius: 999px; background: #f5faff; padding: 4px 7px; color: #4a87d2; font-size: 8px; font-weight: 800; white-space: nowrap; }
+.workspace-tool-badge { border: 1px solid #d8e8fa; border-radius: 999px; background: #f5faff; padding: 5px 8px; color: #4a87d2; font-size: 8px; font-weight: 850; letter-spacing: .01em; white-space: nowrap; }
+.workspace-tool-badge.viral { border-color: #e6c8f1; background: linear-gradient(135deg, #fff1fb, #f2edff); color: #a347b6; }
+.workspace-tool-badge.used { border-color: #f2d49f; background: #fff8e8; color: #ad751d; }
+.workspace-tool-badge.useful { border-color: #b9e5d7; background: #effbf7; color: #21856a; }
+.workspace-tool-badge.fast { border-color: #b8e4f0; background: #eefbff; color: #1b83a0; }
 .workspace-tool-category { margin-top: 22px; color: #4a87d2; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .workspace-tool-card h3 { margin-top: 7px; color: #294664; font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
 .workspace-tool-card > p:not(.workspace-tool-category) { margin-top: 7px; color: #8392a6; font-size: 11px; line-height: 1.62; }
