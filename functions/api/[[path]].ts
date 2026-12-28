@@ -31,9 +31,9 @@ function json(data: unknown, init?: ResponseInit) {
   });
 }
 
-function trpcError(message: string, code: string, status: number, batch: boolean) {
+function trpcError(message: string, code: string, status: number) {
   const error = { error: { json: { message, code: status === 401 ? -32001 : -32603, data: { code, httpStatus: status } } } };
-  return json(batch ? { "0": error } : error, { status });
+  return json(error, { status });
 }
 
 async function isAuthenticated(request: Request) {
@@ -84,7 +84,7 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
   }
   if (request.method !== "POST") return json({ error: "Method not allowed" }, { status: 405 });
   const batch = url.searchParams.get("batch") === "1";
-  if (!(await isAuthenticated(request))) return trpcError("Please login (10001)", "UNAUTHORIZED", 401, batch);
+  if (!(await isAuthenticated(request))) return trpcError("Please login (10001)", "UNAUTHORIZED", 401);
 
   try {
     const inputParam = url.searchParams.get("input");
@@ -92,9 +92,9 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
     const envelope = batch ? body?.["0"] : body;
     const result = await generate(envelope?.json ?? envelope ?? {}, env);
     const response = { result: { data: { json: result } } };
-    return json(batch ? { "0": response } : response);
+    return json(response);
   } catch (error) {
     console.error("[AI] generation_failed", error instanceof Error ? error.message : "unknown");
-    return trpcError("A geração não ficou disponível agora. Tente novamente em instantes.", "INTERNAL_SERVER_ERROR", 500, batch);
+    return trpcError("A geração não ficou disponível agora. Tente novamente em instantes.", "INTERNAL_SERVER_ERROR", 500);
   }
 };
