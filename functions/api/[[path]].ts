@@ -54,7 +54,7 @@ async function generate(input: GenerateInput, env: Env) {
   if (prompt.length < 3) throw new Error("Descreva um pouco melhor o que você precisa.");
   if (!env.CF_AI_API_TOKEN) throw new Error("Workers AI não configurado.");
 
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${encodeURIComponent(MODEL)}`;
+	  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${MODEL}`;
   const headers = { "content-type": "application/json", authorization: `Bearer ${env.CF_AI_API_TOKEN}` };
   const requestBody = {
       messages: [
