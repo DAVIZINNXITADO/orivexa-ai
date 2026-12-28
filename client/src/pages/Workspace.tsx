@@ -4,8 +4,9 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 import {
-  ArrowRight,
-  Check,
+	  ArrowRight,
+	  Bookmark,
+	  Check,
   ChevronRight,
   Copy,
   Feather,
@@ -34,7 +35,7 @@ import { toast } from "sonner";
 type Tool = { id: string; name: string; description: string; category: string; icon: LucideIcon; accent: string; fields: string[] };
 
 const tools: Tool[] = [
-  { id: "legendas", name: "Legendas para Instagram", description: "Transforme uma ideia em uma legenda com a sua voz.", category: "Conteúdo", icon: Feather, accent: "violet", fields: ["Sobre o que é o post?", "Tom da legenda"] },
+	  { id: "legendas", name: "Legendas para Instagram", description: "Transforme uma ideia em uma legenda com a sua voz.", category: "Conteúdo", icon: Feather, accent: "violet", fields: ["Título ou gancho do post", "Sobre o que é o post?", "Tamanho da legenda"] },
   { id: "videos", name: "Ideias para vídeos", description: "Destrave pautas, ganchos e formatos para o seu próximo vídeo.", category: "Conteúdo", icon: WandSparkles, accent: "blue", fields: ["Nicho ou tema", "Onde você vai publicar?"] },
   { id: "nomes", name: "Nomes para empresas", description: "Explore nomes memoráveis para marcas que ainda estão nascendo.", category: "Negócios", icon: Target, accent: "pink", fields: ["O que a empresa faz?", "Personalidade da marca"] },
   { id: "produtos", name: "Descrição de produtos", description: "Apresente benefícios com clareza para vender melhor.", category: "Negócios", icon: FileText, accent: "cyan", fields: ["Nome e detalhes do produto", "Perfil do cliente"] },
@@ -70,15 +71,80 @@ function ToolCard({ tool, favorite, onFavorite, onSelect }: { tool: Tool; favori
   return <article className="workspace-tool-card"><div className="workspace-tool-card-top"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><button className={`workspace-favorite ${favorite ? "active" : ""}`} onClick={onFavorite} aria-label={favorite ? `Remover ${tool.name} dos favoritos` : `Favoritar ${tool.name}`}>★</button></div><p className="workspace-tool-category">{tool.category}</p><h3>{tool.name}</h3><p>{tool.description}</p><button className="workspace-tool-action" onClick={onSelect}>Abrir ferramenta <ArrowRight size={15} /></button></article>;
 }
 
+type InstagramResult = { title: string; caption: string };
+type GenerationResult = string | InstagramResult;
+
+function parseInstagramResult(text: string): InstagramResult {
+  const clean = text.replace(/\r/g, '').trim();
+  const titleMatch = clean.match(/(?:^|\n)\s*(?:TÍTULO|TITULO|GANCHO)\s*:\s*(.*?)(?=\n|$)/i);
+  const captionMatch = clean.match(/(?:^|\n)\s*(?:LEGENDA|CAPTION)\s*:\s*([\s\S]*)$/i);
+  if (titleMatch && captionMatch) return { title: titleMatch[1].trim(), caption: captionMatch[1].trim() };
+  const [firstLine, ...rest] = clean.split('\n').map((line) => line.trim()).filter(Boolean);
+  return { title: firstLine?.replace(/^#+\s*/, '') || 'Legenda para Instagram', caption: rest.join('\n').replace(/^(?:LEGENDA|CAPTION)\s*:\s*/i, '').trim() || clean };
+}
+
 function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<GenerationResult | null>(null);
   const [isPending, setIsPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
   const Icon = tool.icon;
-  const submit = async (event: FormEvent) => { event.preventDefault(); setError(""); setIsPending(true); const [prompt, ...context] = tool.fields.map((field) => values[field] ?? ""); try { const data = await generateTool({ toolId: tool.id, prompt, context: context.filter(Boolean).join("\n") }); setResult(data.text ?? ""); } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível gerar agora."); } finally { setIsPending(false); } };
-  const copyResult = async () => { if (!result) return; await navigator.clipboard.writeText(result); toast.success("Resultado copiado"); };
-  return <div className="workspace-modal-backdrop" role="dialog" aria-modal="true" aria-label={tool.name}><div className="workspace-generation-panel"><div className="workspace-panel-header"><div className="workspace-panel-title"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div><p className="workspace-tool-category">{tool.category}</p><h2>{tool.name}</h2></div></div><Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar"><X size={18} /></Button></div>{result ? <div className="workspace-result"><div className="workspace-result-top"><span><Sparkles size={18} /></span><Button variant="ghost" size="icon" onClick={copyResult} aria-label="Copiar resultado"><Copy size={17} /></Button></div><h3>Seu resultado</h3><div className="workspace-result-text">{result}</div><div className="workspace-panel-actions"><Button variant="outline" className="outline-button" onClick={() => setResult("")}>Gerar novamente</Button><Button variant="ghost" onClick={onClose}>Fechar</Button></div></div> : <form onSubmit={submit} className="workspace-generation-form"><p>Conte um pouco do que você precisa. A Orivexa usa seu contexto para preparar uma resposta editável.</p>{tool.fields.map((field, index) => <label key={field}>{field}{index === 0 ? <textarea required rows={4} value={values[field] ?? ""} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Escreva com suas palavras..." /> : <Input required value={values[field] ?? ""} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Digite aqui" />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> Gerando...</> : <><WandSparkles size={16} /> Gerar com IA</>}</Button></div></form>}</div></div>;
+  const isInstagram = tool.id === 'legendas';
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setSaved(false);
+    setIsPending(true);
+    const answers = tool.fields.map((field) => values[field] ?? '');
+    try {
+      const request = isInstagram
+        ? {
+            toolId: tool.id,
+            prompt: `Título ou gancho: ${answers[0]}\nTema e proposta do post: ${answers[1]}\nTamanho desejado: ${answers[2]}`,
+            context: 'Entregue obrigatoriamente neste formato, sem texto antes: TÍTULO: [um título curto e forte]\nLEGENDA: [a legenda completa]. Não use markdown nos marcadores.',
+          }
+        : { toolId: tool.id, prompt: answers[0], context: answers.slice(1).filter(Boolean).join('\n') };
+      const data = await generateTool(request);
+      setResult(isInstagram ? parseInstagramResult(data.text ?? '') : data.text ?? '');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível gerar agora.');
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  const copyText = async (text: string, label: string) => {
+    await navigator.clipboard.writeText(text);
+    toast.success(`${label} copiado`);
+  };
+
+  const saveResult = () => {
+    if (!result) return;
+    const savedItems = JSON.parse(localStorage.getItem('orivexa.saved.results') || '[]') as Array<Record<string, unknown>>;
+    savedItems.unshift({ id: crypto.randomUUID(), toolId: tool.id, createdAt: new Date().toISOString(), result });
+    localStorage.setItem('orivexa.saved.results', JSON.stringify(savedItems.slice(0, 30)));
+    setSaved(true);
+    toast.success('Resultado salvo nos favoritos');
+  };
+
+  return <div className="workspace-modal-backdrop" role="dialog" aria-modal="true" aria-label={tool.name}>
+    <div className={`workspace-generation-panel ${isInstagram && result ? 'workspace-generation-panel-result' : ''}`}>
+      <div className="workspace-panel-header">
+        <div className="workspace-panel-title"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div><p className="workspace-tool-category">{tool.category}</p><h2>{tool.name}</h2></div></div>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar"><X size={18} /></Button>
+      </div>
+      {result ? <div className="workspace-result">
+        <div className="workspace-result-hero"><div className="workspace-result-orb"><Sparkles size={20} /></div><div><p className="workspace-tool-category">Resultado pronto</p><h3>{isInstagram ? 'Sua legenda está pronta para publicar' : 'Seu resultado'}</h3><span>Revise, copie e salve para usar quando quiser.</span></div></div>
+        {typeof result === 'string' ? <div className="workspace-result-text">{result}</div> : <div className="instagram-result-grid">
+          <section className="instagram-result-card"><div className="instagram-result-card-head"><div><small>TÍTULO DO POST</small><h4>{result.title}</h4></div><Button variant="ghost" size="icon" onClick={() => void copyText(result.title, 'Título')} aria-label="Copiar título"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(result.title, 'Título')}><Copy size={14} /> Copiar título</button></section>
+          <section className="instagram-result-card instagram-caption-card"><div className="instagram-result-card-head"><div><small>LEGENDA</small><p>{result.caption}</p></div><Button variant="ghost" size="icon" onClick={() => void copyText(result.caption, 'Legenda')} aria-label="Copiar legenda"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(result.caption, 'Legenda')}><Copy size={14} /> Copiar legenda</button></section>
+        </div>}
+        <div className="workspace-result-actions"><Button className={`workspace-save-button ${saved ? 'saved' : ''}`} onClick={saveResult} disabled={saved}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Salvo nos favoritos' : 'Salvar nos favoritos'}</Button>{typeof result !== 'string' && <Button variant="outline" className="outline-button" onClick={() => void copyText(`${result.title}\n\n${result.caption}`, 'Título e legenda')}><Copy size={16} /> Copiar tudo</Button>}<Button variant="ghost" onClick={() => setResult(null)}>Gerar novamente</Button></div>
+      </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>Preencha os detalhes e a Orivexa prepara um conteúdo pronto para editar e publicar.</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : 'Escreva com suas palavras...'} /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> Gerando...</> : <><WandSparkles size={16} /> Gerar com IA</>}</Button></div></form>}
+    </div>
+  </div>;
 }
 
 export default function Workspace() {
