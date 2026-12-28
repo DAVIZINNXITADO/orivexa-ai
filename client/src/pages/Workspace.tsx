@@ -92,17 +92,18 @@ function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, l
   const lines = cleanGeneratedText(text).split('\n').map((line) => line.trim()).filter(Boolean);
   const blocks: Array<{ label: string; body: string }> = [];
   let current: { label: string; body: string[] } | null = null;
-  const marker = /^(PROPOSTA|IDEIA|OPÇÃO|OPCAO|ESPAÇO|ESPACO)\s*(\d+|UM|DOIS|TRÊS|TRES|QUATRO|CINCO)?\s*[:\-]?\s*(.*)$/i;
+  const marker = /^(?:(PROPOSTA|IDEIA|OPÇÃO|OPCAO|ESPAÇO|ESPACO|VERSÃO|VERSAO|ALTERNATIVA|MODELO|SUGESTÃO|SUGESTAO)\s*(\d+|UM|DOIS|TRÊS|TRES|QUATRO|CINCO)?|(\d+)[.)])\s*[:\-]?\s*(.*)$/i;
   for (const line of lines) {
     const match = line.match(marker);
     if (match) {
       if (current) blocks.push({ label: current.label, body: current.body.join('\n').trim() });
-      current = { label: `${match[1]}${match[2] ? ` ${match[2]}` : ''}`, body: match[3] ? [match[3]] : [] };
+	      const label = match[1] ? `${match[1]}${match[2] ? ` ${match[2]}` : ''}` : `OPÇÃO ${match[3]}`;
+	      current = { label, body: match[4] ? [match[4]] : [] };
     } else if (current) current.body.push(line);
     else current = { label: 'Resultado', body: [line] };
   }
   if (current) blocks.push({ label: current.label, body: current.body.join('\n').trim() });
-  return <div className="workspace-clean-result">{blocks.filter((block) => block.body).map((block, index) => <article className="workspace-clean-card" key={`${block.label}-${index}`}><div><small>{block.label}</small><p>{block.body}</p></div><button onClick={() => onCopy(block.body, block.label)} aria-label={`Copiar ${block.label}`}><Copy size={15} /> Copiar</button></article>)}</div>;
+  return <div className="workspace-clean-result">{blocks.filter((block) => block.body).map((block, index) => <article className="workspace-clean-card" key={`${block.label}-${index}`}><div className="workspace-clean-card-content"><small>{block.label}</small><p>{block.body}</p></div><button onClick={() => onCopy(`${block.label}\n${block.body}`, block.label)} aria-label={`Copiar ${block.label}`}><Copy size={15} /> Copiar</button></article>)}</div>;
 }
 
 function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void }) {

@@ -568,9 +568,10 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .workspace-result h3 { margin-top: 16px; color: #274462; font-size: 14px; }
 .workspace-result-text { margin-top: 10px; white-space: pre-wrap; color: #536981; font-size: 12px; line-height: 1.75; }
 .workspace-clean-result { display: grid; gap: 10px; margin-top: 16px; }
-.workspace-clean-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; border: 1px solid #d9e8f7; border-radius: 13px; background: #fff; padding: 15px; }
+.workspace-clean-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; min-width: 0; border: 1px solid #d9e8f7; border-radius: 13px; background: #fff; padding: 15px; }
+.workspace-clean-card-content { min-width: 0; flex: 1 1 auto; }
 .workspace-clean-card small { color: #4f8bd0; font-size: 9px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
-.workspace-clean-card p { margin-top: 8px; white-space: pre-wrap; color: #526983; font-size: 13px; line-height: 1.7; }
+.workspace-clean-card p { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; color: #526983; font-size: 13px; line-height: 1.7; }
 .workspace-clean-card button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; border: 1px solid #cfe1f5; border-radius: 8px; background: #f7fbff; padding: 7px 9px; color: #2872cb; font-size: 10px; font-weight: 750; }
 .workspace-clean-card button:hover { border-color: #8db8e8; background: #edf6ff; }
 .workspace-result .workspace-panel-actions { justify-content: flex-start; }
@@ -651,6 +652,8 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .workspace-generation-panel-result { width: 100%; }
   .workspace-result-actions { align-items: stretch; flex-direction: column; }
   .workspace-result-actions button { width: 100%; }
+  .workspace-clean-card { display: block; }
+  .workspace-clean-card button { width: 100%; justify-content: center; margin-top: 13px; }
 }
 @media (max-width: 420px) {
   .landing-hero-actions { align-items: stretch; flex-direction: column; gap: 12px; }

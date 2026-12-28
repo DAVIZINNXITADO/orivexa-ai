@@ -4,16 +4,16 @@ const CLOUDFLARE_ACCOUNT_ID = "3a19421a079f911a96ee70187026037d";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
 
 const TOOL_INSTRUCTIONS: Record<string, string> = {
-  legendas: "Escreva legendas para Instagram com gancho inicial, desenvolvimento natural e uma chamada para ação adequada. Ofereça uma única versão bem acabada.",
-  videos: "Crie ideias de vídeos com título, gancho, formato e uma breve descrição prática para execução.",
-  nomes: "Sugira nomes de empresas memoráveis, fáceis de pronunciar em português e acompanhados de uma justificativa curta.",
-  produtos: "Escreva uma descrição de produto clara, persuasiva e honesta, destacando benefícios sem inventar especificações.",
-  profissionais: "Redija uma mensagem profissional cordial, objetiva e adequada ao contexto informado.",
-  textos: "Escreva um texto claro, natural e bem estruturado de acordo com o objetivo informado.",
-  titulos: "Sugira títulos chamativos, específicos e honestos para o conteúdo informado.",
-  assistente: "Ajude a organizar a situação em próximos passos objetivos, fazendo no máximo uma pergunta se faltar contexto essencial.",
-  negocios: "Sugira ideias de negócio realistas conectadas ao contexto informado, com público, problema e primeiro experimento.",
-  roteiros: "Crie um roteiro de vídeo com abertura, desenvolvimento, encerramento e indicações de fala ou cena.",
+	  legendas: "Crie 3 opções de legenda para Instagram, cada uma com título/gancho, legenda completa e chamada para ação.",
+	  videos: "Crie 5 ideias de vídeos diferentes, cada uma com título, gancho, formato e descrição prática.",
+	  nomes: "Sugira 5 nomes de empresas diferentes, fáceis de pronunciar em português, cada um com justificativa curta.",
+	  produtos: "Crie 3 versões de descrição de produto: direta, persuasiva e premium, sem inventar especificações.",
+	  profissionais: "Crie 3 versões de mensagem profissional: cordial, objetiva e mais firme, adequadas ao contexto.",
+	  textos: "Crie 3 versões do texto solicitado, variando ângulo e tom, todas claras e prontas para editar.",
+	  titulos: "Sugira 7 títulos diferentes, específicos e honestos, variando entre curiosidade, benefício e autoridade.",
+	  assistente: "Ofereça 3 caminhos possíveis para a situação, com próximos passos objetivos e uma recomendação final.",
+	  negocios: "Sugira 5 ideias de negócio realistas, cada uma com público, problema, proposta e primeiro experimento.",
+	  roteiros: "Crie 3 opções de roteiro diferentes, cada uma com abertura, desenvolvimento, encerramento e indicações de cena.",
 };
 
 type Env = { CF_AI_API_TOKEN?: string };
@@ -58,7 +58,7 @@ async function generate(input: GenerateInput, env: Env) {
   const headers = { "content-type": "application/json", authorization: `Bearer ${env.CF_AI_API_TOKEN}` };
   const requestBody = {
       messages: [
-	        { role: "system", content: `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. Use texto puro, títulos curtos e blocos separados por linhas. Não use markdown, asteriscos, hashtags, cercas de código ou caracteres decorativos. ${instruction}` },
+	        { role: "system", content: `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Responda em português do Brasil. Não invente dados, clientes, estatísticas ou especificações. Seja direta e entregue algo que possa ser usado ou editado. Use texto puro, títulos curtos e blocos separados por linhas. Separe alternativas com os marcadores PROPOSTA 1, PROPOSTA 2 e assim por diante. Não use markdown, asteriscos, hashtags, cercas de código ou caracteres decorativos. ${instruction}` },
         { role: "user", content: `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}` },
       ],
       temperature: 0.7,
