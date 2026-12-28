@@ -488,6 +488,8 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .workspace-topbar-search input, .workspace-filter-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #385574; font: inherit; font-size: 11px; }
 .workspace-topbar-search input::placeholder, .workspace-filter-search input::placeholder { color: #a4b2c3; }
 .workspace-topbar-search kbd { border: 1px solid #e5edf6; border-radius: 4px; padding: 2px 4px; color: #a7b5c5; font-size: 8px; white-space: nowrap; }
+.workspace-topbar-logout { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d8e6f4; border-radius: 8px; background: #fff; padding: 7px 10px; color: #527394; font: inherit; font-size: 10px; font-weight: 750; white-space: nowrap; }
+.workspace-topbar-logout:hover { border-color: #9fc3e9; background: #f3f8fe; color: #2169b9; }
 .workspace-topbar-avatar { display: inline-flex; width: 29px; height: 29px; align-items: center; justify-content: center; border-radius: 50%; background: #dcecff; color: #347bd4; font-size: 11px; font-weight: 800; }
 .workspace-main { width: min(100% - 76px, 1040px); margin: 0 auto; padding: 49px 0 80px; }
 .workspace-welcome { display: flex; align-items: end; justify-content: space-between; gap: 30px; }
@@ -597,6 +599,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .workspace-topbar { height: 64px; padding: 0 16px; }
   .workspace-breadcrumb { margin-right: auto; }
   .workspace-topbar-search { display: none; }
+  .workspace-topbar-logout { padding: 7px 8px; }
   .workspace-main { width: min(100% - 30px, 1040px); padding-top: 35px; }
   .workspace-welcome { display: block; }
   .workspace-welcome-art { display: none; }

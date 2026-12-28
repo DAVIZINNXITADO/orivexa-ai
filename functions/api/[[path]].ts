@@ -79,7 +79,9 @@ async function generate(input: GenerateInput, env: Env) {
 
 export const onRequest = async ({ request, env }: { request: Request; env: Env }) => {
   const url = new URL(request.url);
-  if (url.pathname !== "/api/trpc/tools.generate") {
+  const direct = url.pathname === "/api/ai/generate";
+  const trpc = url.pathname === "/api/trpc/tools.generate";
+  if (!direct && !trpc) {
     return json({ error: "Not found" }, { status: 404 });
   }
   if (request.method !== "POST") return json({ error: "Method not allowed" }, { status: 405 });
@@ -87,14 +89,16 @@ export const onRequest = async ({ request, env }: { request: Request; env: Env }
   if (!(await isAuthenticated(request))) return trpcError("Please login (10001)", "UNAUTHORIZED", 401);
 
   try {
+    const body = await request.json();
     const inputParam = url.searchParams.get("input");
-    const body = inputParam ? JSON.parse(inputParam) : await request.json();
-    const envelope = batch ? body?.["0"] : body;
-    const result = await generate(envelope?.json ?? envelope ?? {}, env);
+    const envelope = inputParam ? JSON.parse(inputParam)?.["0"] : batch ? body?.["0"] : body;
+    const result = await generate(direct ? body : envelope?.json ?? envelope ?? {}, env);
+    if (direct) return json(result);
     const response = { result: { data: { json: result } } };
     return json(response);
   } catch (error) {
     console.error("[AI] generation_failed", error instanceof Error ? error.message : "unknown");
+    if (direct) return json({ message: "A geração não ficou disponível agora. Tente novamente em instantes." }, { status: 500 });
     return trpcError("A geração não ficou disponível agora. Tente novamente em instantes.", "INTERNAL_SERVER_ERROR", 500);
   }
 };
