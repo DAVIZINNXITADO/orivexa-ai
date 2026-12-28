@@ -40,7 +40,7 @@ export default function Account() {
       <main className="account-shell">
         <div className="account-card account-profile">
           <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para a Orivexa</Link>
-          <span className="account-icon"><Sparkles size={22} /></span>
+          <span className="account-icon"><img src="/orivexa-icon.png" alt="" /></span>
           <p className="eyebrow">Conta ativa</p>
           <h1>Olá, {user.name.split(" ")[0] || "criador"}.</h1>
           <p className="account-lead">Seu perfil está salvo com segurança. Abra seu workspace para continuar criando.</p>
@@ -93,7 +93,7 @@ export default function Account() {
       <div className="account-layout">
         <section className="account-intro">
           <Link href="/" className="account-back"><ArrowLeft size={16} /> Voltar para o início</Link>
-          <Link href="/" className="account-brand"><span className="account-brand-mark"><Sparkles size={17} /></span><strong>orivexa<span>.ai</span></strong></Link>
+          <Link href="/" className="account-brand"><span className="account-brand-mark"><img src="/orivexa-icon.png" alt="" /></span><strong>orivexa<span>.ai</span></strong></Link>
           <div className="account-visual-copy">
             <p className="eyebrow">Seu espaço de criação</p>
             <h1>Ideias claras.<br /><span>Próximos passos.</span></h1>

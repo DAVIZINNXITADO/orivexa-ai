@@ -66,7 +66,7 @@ async function generateTool(input: { toolId: string; prompt: string; context?: s
 }
 
 function WorkspaceLogo() {
-  return <Link href="/" className="workspace-logo" aria-label="Voltar para a home"><span className="brand-mark"><Sparkles size={16} /></span><span className="brand-wordmark">orivexa<span>.ai</span></span></Link>;
+  return <Link href="/" className="workspace-logo" aria-label="Voltar para a home"><span className="brand-mark"><img src="/orivexa-icon.png" alt="" /></span><span className="brand-wordmark">orivexa<span>.ai</span></span></Link>;
 }
 
 function ToolCard({ tool, favorite, onFavorite, onSelect }: { tool: Tool; favorite: boolean; onFavorite: () => void; onSelect: () => void }) {

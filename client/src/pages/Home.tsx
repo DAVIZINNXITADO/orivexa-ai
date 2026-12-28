@@ -20,7 +20,7 @@ import { Link } from "wouter";
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="landing-logo" aria-label="Orivexa AI, início">
-      <span className="brand-mark"><Sparkles size={17} strokeWidth={2.6} /></span>
+      <span className="brand-mark"><img src="/orivexa-icon.png" alt="" /></span>
       {!compact && <span className="brand-wordmark">orivexa<span>.ai</span></span>}
     </Link>
   );
@@ -115,7 +115,7 @@ export default function Home() {
             <div className="landing-hero-preview" aria-label="Prévia do workspace Orivexa AI">
               <div className="preview-window-bar"><span /><span /><span /><small>orivexa / workspace</small></div>
               <div className="preview-window-body">
-                <div className="preview-sidebar"><span className="preview-sidebar-logo"><Sparkles size={13} /></span><i /><i /><i /><i /><div className="preview-sidebar-bottom" /></div>
+                <div className="preview-sidebar"><span className="preview-sidebar-logo"><img src="/orivexa-icon.png" alt="" /></span><i /><i /><i /><i /><div className="preview-sidebar-bottom" /></div>
                 <div className="preview-main">
                   <div className="preview-main-top"><span className="preview-kicker">BOM DIA, CRIADOR</span><span className="preview-avatar">D</span></div>
                   <h2>O que vamos criar hoje?</h2>
