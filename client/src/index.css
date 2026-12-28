@@ -513,8 +513,10 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .workspace-summary span, .workspace-summary small { display: block; color: #95a5b8; font-size: 10px; }
 .workspace-summary strong { display: block; margin-top: 7px; color: #315274; font-size: 15px; }
 .workspace-summary small { margin-top: 4px; color: #a5b2c1; font-size: 9px; }
-.workspace-native-ad { width: min(100%, 680px) !important; min-height: 200px !important; margin: 24px auto 0; }
-.workspace-native-ad .ad-widget-frame { min-height: 180px; }
+.workspace-banner-ad { display: flex; justify-content: center; margin: 22px auto 0; }
+.workspace-banner-ad .banner-mobile { display: none; }
+.workspace-social-ad { width: min(100%, 360px) !important; min-height: 68px !important; margin: 28px auto 0; }
+.workspace-social-ad .ad-slot-content { min-height: 50px !important; }
 .workspace-catalog { margin-top: 72px; }
 .workspace-catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .workspace-catalog-heading h2 { margin-top: 9px; color: #203b5f; font-size: 28px; letter-spacing: -.055em; }
@@ -635,6 +637,8 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .workspace-category-tabs { margin-top: 12px; }
   .workspace-tool-grid { grid-template-columns: 1fr; }
   .workspace-catalog { margin-top: 49px; }
+  .workspace-banner-ad .banner-wide { display: none; }
+  .workspace-banner-ad .banner-mobile { display: flex; }
   .workspace-generation-panel { padding: 20px; }
   .workspace-generation-panel-result { width: 100%; }
   .workspace-result-actions { align-items: stretch; flex-direction: column; }
