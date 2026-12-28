@@ -34,20 +34,20 @@ import { Fragment, FormEvent, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
-type Tool = { id: string; name: string; description: string; category: string; icon: LucideIcon; accent: string; fields: string[]; cost?: number };
+type Tool = { id: string; name: string; description: string; category: string; icon: LucideIcon; accent: string; fields: string[]; cost?: number; badge?: string };
 
 const tools: Tool[] = [
-	  { id: "legendas", name: "Legendas para Instagram", description: "Transforme uma ideia em uma legenda com a sua voz.", category: "Conteúdo", icon: Feather, accent: "violet", fields: ["Título ou gancho do post", "Sobre o que é o post?", "Tamanho da legenda"] },
-  { id: "videos", name: "Ideias para vídeos", description: "Destrave pautas, ganchos e formatos para o seu próximo vídeo.", category: "Conteúdo", icon: WandSparkles, accent: "blue", fields: ["Nicho ou tema", "Onde você vai publicar?"] },
-  { id: "nomes", name: "Nomes para empresas", description: "Explore nomes memoráveis para marcas que ainda estão nascendo.", category: "Negócios", icon: Target, accent: "pink", fields: ["O que a empresa faz?", "Personalidade da marca"] },
-  { id: "produtos", name: "Descrição de produtos", description: "Apresente benefícios com clareza para vender melhor.", category: "Negócios", icon: FileText, accent: "cyan", fields: ["Nome e detalhes do produto", "Perfil do cliente"] },
-  { id: "profissionais", name: "Mensagens profissionais", description: "Escreva com firmeza, contexto e cuidado em poucos minutos.", category: "Produtividade", icon: MessageSquareText, accent: "amber", fields: ["Qual é a situação?", "Para quem você vai enviar?"] },
-  { id: "textos", name: "Gerador de textos", description: "Comece rascunhos, posts e textos do zero com mais direção.", category: "Conteúdo", icon: FileText, accent: "violet", fields: ["O que você quer escrever?", "Tamanho aproximado"] },
-  { id: "titulos", name: "Títulos chamativos", description: "Encontre ângulos que fazem a pessoa querer continuar lendo.", category: "Conteúdo", icon: Zap, accent: "blue", fields: ["Tema ou promessa", "Formato do conteúdo"] },
-  { id: "assistente", name: "Assistente Orivexa", description: "Converse para organizar ideias, tarefas e próximos passos.", category: "Produtividade", icon: Sparkles, accent: "pink", fields: ["O que você quer resolver hoje?"] },
-  { id: "negocios", name: "Ideias de negócios", description: "Cruze seus interesses com problemas reais que merecem solução.", category: "Negócios", icon: Lightbulb, accent: "amber", fields: ["Seus interesses ou habilidades", "Quanto tempo você tem?"] },
-	  { id: "roteiros", name: "Roteiros para vídeos", description: "Estruture começo, meio e fim para gravar com confiança.", category: "Conteúdo", icon: FileText, accent: "cyan", fields: ["Tema do vídeo", "Duração desejada"] },
-	  { id: "qrcode", name: "Gerar QR Code", description: "Transforme um link ou texto em um QR Code pronto para baixar.", category: "Produtividade", icon: Target, accent: "blue", fields: ["URL ou texto para codificar", "Cor do QR Code"], cost: 2 },
+	  { id: "legendas", name: "Legendas para Instagram", description: "Transforme uma ideia em uma legenda com a sua voz.", category: "Conteúdo", icon: Feather, accent: "violet", fields: ["Título ou gancho do post", "Sobre o que é o post?", "Tamanho da legenda"], badge: "Mais usado" },
+	  { id: "videos", name: "Ideias para vídeos", description: "Destrave pautas, ganchos e formatos para o seu próximo vídeo.", category: "Conteúdo", icon: WandSparkles, accent: "blue", fields: ["Nicho ou tema", "Onde você vai publicar?"], badge: "Para viralizar" },
+	  { id: "nomes", name: "Nomes para empresas", description: "Explore nomes memoráveis para marcas que ainda estão nascendo.", category: "Negócios", icon: Target, accent: "pink", fields: ["O que a empresa faz?", "Personalidade da marca"], badge: "Mais criativo" },
+	  { id: "produtos", name: "Descrição de produtos", description: "Apresente benefícios com clareza para vender melhor.", category: "Negócios", icon: FileText, accent: "cyan", fields: ["Nome e detalhes do produto", "Perfil do cliente"], badge: "Mais útil" },
+	  { id: "profissionais", name: "Mensagens profissionais", description: "Escreva com firmeza, contexto e cuidado em poucos minutos.", category: "Produtividade", icon: MessageSquareText, accent: "amber", fields: ["Qual é a situação?", "Para quem você vai enviar?"], badge: "Mais prático" },
+	  { id: "textos", name: "Gerador de textos", description: "Comece rascunhos, posts e textos do zero com mais direção.", category: "Conteúdo", icon: FileText, accent: "violet", fields: ["O que você quer escrever?", "Tamanho aproximado"], badge: "Mais versátil" },
+	  { id: "titulos", name: "Títulos chamativos", description: "Encontre ângulos que fazem a pessoa querer continuar lendo.", category: "Conteúdo", icon: Zap, accent: "blue", fields: ["Tema ou promessa", "Formato do conteúdo"], badge: "Para viralizar" },
+	  { id: "assistente", name: "Assistente Orivexa", description: "Converse para organizar ideias, tarefas e próximos passos.", category: "Produtividade", icon: Sparkles, accent: "pink", fields: ["O que você quer resolver hoje?"], badge: "Mais útil" },
+	  { id: "negocios", name: "Ideias de negócios", description: "Cruze seus interesses com problemas reais que merecem solução.", category: "Negócios", icon: Lightbulb, accent: "amber", fields: ["Seus interesses ou habilidades", "Quanto tempo você tem?"], badge: "Em alta" },
+	  { id: "roteiros", name: "Roteiros para vídeos", description: "Estruture começo, meio e fim para gravar com confiança.", category: "Conteúdo", icon: FileText, accent: "cyan", fields: ["Tema do vídeo", "Duração desejada"], badge: "Mais usado" },
+	  { id: "qrcode", name: "Gerar QR Code", description: "Transforme um link ou texto em um QR Code pronto para baixar.", category: "Produtividade", icon: Target, accent: "blue", fields: ["URL ou texto para codificar", "Cor do QR Code"], cost: 2, badge: "Mais rápido" },
 ];
 
 const categories = ["Tudo", "Conteúdo", "Negócios", "Produtividade"];
@@ -71,7 +71,7 @@ function WorkspaceLogo() {
 
 function ToolCard({ tool, favorite, onFavorite, onSelect }: { tool: Tool; favorite: boolean; onFavorite: () => void; onSelect: () => void }) {
 	  const Icon = tool.icon;
-	  return <article className="workspace-tool-card"><div className="workspace-tool-card-top"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div className="workspace-tool-card-actions">{tool.cost ? <span className="workspace-tool-cost">{tool.cost} créditos</span> : null}<button className={`workspace-favorite ${favorite ? "active" : ""}`} onClick={onFavorite} aria-label={favorite ? `Remover ${tool.name} dos favoritos` : `Favoritar ${tool.name}`}>★</button></div></div><p className="workspace-tool-category">{tool.category}</p><h3>{tool.name}</h3><p>{tool.description}</p><button className="workspace-tool-action" onClick={onSelect}>Abrir ferramenta <ArrowRight size={15} /></button></article>;
+	  return <article className="workspace-tool-card"><div className="workspace-tool-card-top"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div className="workspace-tool-card-actions">{tool.cost ? <span className="workspace-tool-cost">{tool.cost} créditos</span> : null}<button className={`workspace-favorite ${favorite ? "active" : ""}`} onClick={onFavorite} aria-label={favorite ? `Remover ${tool.name} dos favoritos` : `Favoritar ${tool.name}`}>★</button></div></div><div className="workspace-tool-card-meta"><p className="workspace-tool-category">{tool.category}</p>{tool.badge && <span className="workspace-tool-badge">{tool.badge}</span>}</div><h3>{tool.name}</h3><p>{tool.description}</p><button className="workspace-tool-action" onClick={onSelect}>Abrir ferramenta <ArrowRight size={15} /></button></article>;
 }
 
 type InstagramResult = { title: string; caption: string };

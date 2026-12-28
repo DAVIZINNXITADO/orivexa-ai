@@ -536,6 +536,9 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .workspace-tool-cost { border: 1px solid #d2e5fa; border-radius: 999px; background: #f2f8ff; padding: 5px 7px; color: #397cc8; font-size: 8px; font-weight: 800; white-space: nowrap; }
 .workspace-favorite { border: 0; background: transparent; padding: 1px 2px; color: #c4d0df; font-size: 19px; line-height: 1; }
 .workspace-favorite:hover, .workspace-favorite.active { color: #e0ad36; }
+.workspace-tool-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 22px; }
+.workspace-tool-card-meta .workspace-tool-category { margin-top: 0; }
+.workspace-tool-badge { border: 1px solid #d8e8fa; border-radius: 999px; background: #f5faff; padding: 4px 7px; color: #4a87d2; font-size: 8px; font-weight: 800; white-space: nowrap; }
 .workspace-tool-category { margin-top: 22px; color: #4a87d2; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .workspace-tool-card h3 { margin-top: 7px; color: #294664; font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
 .workspace-tool-card > p:not(.workspace-tool-category) { margin-top: 7px; color: #8392a6; font-size: 11px; line-height: 1.62; }
