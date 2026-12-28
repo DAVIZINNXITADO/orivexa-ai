@@ -398,6 +398,8 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .preview-progress em { margin-left: auto; color: #5790d3; font-style: normal; }
 .landing-ad-band { display: flex; justify-content: center; border-bottom: 1px solid rgba(52,113,214,.12); background: rgba(255,255,255,.78); padding: 17px 20px; }
 .landing-ad-band .banner-mobile { display: none; }
+.landing-native-ad { width: min(100%, 680px); margin: 52px auto 0; background: rgba(255,255,255,.72); }
+.landing-native-ad .ad-widget-frame { min-height: 180px; }
 .landing-section { padding: 105px 0; }
 .landing-section-muted { border-top: 1px solid rgba(52,113,214,.1); background: #f2f7fd; }
 .landing-process-section { background: #fff; }
@@ -587,6 +589,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .landing-footer-inner { display: grid; justify-content: initial; }
   .landing-ad-band .banner-wide { display: none; }
   .landing-ad-band .banner-mobile { display: flex; }
+  .landing-native-ad { margin-top: 38px; }
   .workspace-shell { display: block; }
   .workspace-sidebar { position: fixed; z-index: 60; left: 0; top: 0; display: flex; width: min(86vw, 285px); transform: translateX(-105%); transition: transform 220ms ease; box-shadow: 15px 0 45px rgba(34,83,145,.16); }
   .workspace-sidebar.open { transform: translateX(0); }

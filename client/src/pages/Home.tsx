@@ -135,6 +135,7 @@ export default function Home() {
           <div className="landing-container">
             <div className="landing-section-heading"><div><p className="eyebrow">Um espaço para fazer acontecer</p><h2>Menos abas abertas. Mais coisas saindo do papel.</h2></div><p>O workspace reúne suas ferramentas em um único fluxo, com a simplicidade de que você precisa para começar.</p></div>
             <div className="landing-feature-grid">{featureCards.map(({ eyebrow, title, text, icon: Icon, accent }) => <article key={title} className="landing-feature-card"><span className={`landing-feature-icon ${accent}`}><Icon size={21} /></span><p className="landing-feature-eyebrow">{eyebrow}</p><h3>{title}</h3><p>{text}</p><Link href={workspacePath}>Explorar no workspace <ArrowRight size={15} /></Link></article>)}</div>
+            <AdSlot format="widget" className="landing-native-ad" />
           </div>
         </section>
 
