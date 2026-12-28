@@ -19,7 +19,10 @@ const TOOL_INSTRUCTIONS: Record<string, string> = {
 type Env = { CF_AI_API_TOKEN?: string };
 type GenerateInput = { toolId?: unknown; prompt?: unknown; context?: unknown };
 
-type AiResult = { response?: unknown };
+type AiResult = {
+  response?: unknown;
+  choices?: Array<{ message?: { content?: unknown } }>;
+};
 
 function json(data: unknown, init?: ResponseInit) {
   return new Response(JSON.stringify(data), {
@@ -64,8 +67,11 @@ async function generate(input: GenerateInput, env: Env) {
   });
 
   if (!response.ok) throw new Error(`workers_ai_http_${response.status}`);
-  const payload = (await response.json()) as { result?: AiResult };
-  const text = typeof payload.result?.response === "string" ? payload.result.response.trim() : "";
+  const payload = (await response.json()) as { result?: AiResult } & AiResult;
+  const directText = typeof payload.result?.response === "string" ? payload.result.response : "";
+  const chatText = typeof payload.choices?.[0]?.message?.content === "string" ? payload.choices[0].message.content : "";
+  const nestedChatText = typeof payload.result?.choices?.[0]?.message?.content === "string" ? payload.result.choices[0].message.content : "";
+  const text = (directText || chatText || nestedChatText).trim();
   if (!text) throw new Error("empty_workers_ai_response");
   return { text, model: MODEL };
 }
