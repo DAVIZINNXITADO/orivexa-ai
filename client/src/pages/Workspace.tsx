@@ -8,9 +8,10 @@ import {
 	  ArrowRight,
 	  Bookmark,
 	  Check,
-  ChevronRight,
-  Copy,
-  Feather,
+	  ChevronRight,
+	  Copy,
+	  Download,
+	  Feather,
   FileText,
   Grid2X2,
   HelpCircle,
@@ -33,7 +34,7 @@ import { Fragment, FormEvent, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 
-type Tool = { id: string; name: string; description: string; category: string; icon: LucideIcon; accent: string; fields: string[] };
+type Tool = { id: string; name: string; description: string; category: string; icon: LucideIcon; accent: string; fields: string[]; cost?: number };
 
 const tools: Tool[] = [
 	  { id: "legendas", name: "Legendas para Instagram", description: "Transforme uma ideia em uma legenda com a sua voz.", category: "Conteúdo", icon: Feather, accent: "violet", fields: ["Título ou gancho do post", "Sobre o que é o post?", "Tamanho da legenda"] },
@@ -45,7 +46,8 @@ const tools: Tool[] = [
   { id: "titulos", name: "Títulos chamativos", description: "Encontre ângulos que fazem a pessoa querer continuar lendo.", category: "Conteúdo", icon: Zap, accent: "blue", fields: ["Tema ou promessa", "Formato do conteúdo"] },
   { id: "assistente", name: "Assistente Orivexa", description: "Converse para organizar ideias, tarefas e próximos passos.", category: "Produtividade", icon: Sparkles, accent: "pink", fields: ["O que você quer resolver hoje?"] },
   { id: "negocios", name: "Ideias de negócios", description: "Cruze seus interesses com problemas reais que merecem solução.", category: "Negócios", icon: Lightbulb, accent: "amber", fields: ["Seus interesses ou habilidades", "Quanto tempo você tem?"] },
-  { id: "roteiros", name: "Roteiros para vídeos", description: "Estruture começo, meio e fim para gravar com confiança.", category: "Conteúdo", icon: FileText, accent: "cyan", fields: ["Tema do vídeo", "Duração desejada"] },
+	  { id: "roteiros", name: "Roteiros para vídeos", description: "Estruture começo, meio e fim para gravar com confiança.", category: "Conteúdo", icon: FileText, accent: "cyan", fields: ["Tema do vídeo", "Duração desejada"] },
+	  { id: "qrcode", name: "Gerar QR Code", description: "Transforme um link ou texto em um QR Code pronto para baixar.", category: "Produtividade", icon: Target, accent: "blue", fields: ["URL ou texto para codificar", "Cor do QR Code"], cost: 2 },
 ];
 
 const categories = ["Tudo", "Conteúdo", "Negócios", "Produtividade"];
@@ -68,12 +70,21 @@ function WorkspaceLogo() {
 }
 
 function ToolCard({ tool, favorite, onFavorite, onSelect }: { tool: Tool; favorite: boolean; onFavorite: () => void; onSelect: () => void }) {
-  const Icon = tool.icon;
-  return <article className="workspace-tool-card"><div className="workspace-tool-card-top"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><button className={`workspace-favorite ${favorite ? "active" : ""}`} onClick={onFavorite} aria-label={favorite ? `Remover ${tool.name} dos favoritos` : `Favoritar ${tool.name}`}>★</button></div><p className="workspace-tool-category">{tool.category}</p><h3>{tool.name}</h3><p>{tool.description}</p><button className="workspace-tool-action" onClick={onSelect}>Abrir ferramenta <ArrowRight size={15} /></button></article>;
+	  const Icon = tool.icon;
+	  return <article className="workspace-tool-card"><div className="workspace-tool-card-top"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div className="workspace-tool-card-actions">{tool.cost ? <span className="workspace-tool-cost">{tool.cost} créditos</span> : null}<button className={`workspace-favorite ${favorite ? "active" : ""}`} onClick={onFavorite} aria-label={favorite ? `Remover ${tool.name} dos favoritos` : `Favoritar ${tool.name}`}>★</button></div></div><p className="workspace-tool-category">{tool.category}</p><h3>{tool.name}</h3><p>{tool.description}</p><button className="workspace-tool-action" onClick={onSelect}>Abrir ferramenta <ArrowRight size={15} /></button></article>;
 }
 
 type InstagramResult = { title: string; caption: string };
-type GenerationResult = string | InstagramResult;
+type QRCodeResult = { kind: "qrcode"; value: string; url: string; color: string };
+type GenerationResult = string | InstagramResult | QRCodeResult;
+
+const CREDIT_BALANCE_KEY = "orivexa.credits.remaining";
+
+function qrCodeUrl(value: string, color: string) {
+  const encodedValue = encodeURIComponent(value);
+  const encodedColor = encodeURIComponent(color.replace("#", ""));
+  return `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodedValue}&color=${encodedColor}&qzone=2`;
+}
 
 function parseInstagramResult(text: string): InstagramResult {
   const clean = text.replace(/\r/g, '').trim();
@@ -106,23 +117,37 @@ function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, l
   return <div className="workspace-clean-result">{blocks.filter((block) => block.body).map((block, index) => <article className="workspace-clean-card" key={`${block.label}-${index}`}><div className="workspace-clean-card-content"><small>{block.label}</small><p>{block.body}</p></div><button onClick={() => onCopy(`${block.label}\n${block.body}`, block.label)} aria-label={`Copiar ${block.label}`}><Copy size={15} /> Copiar</button></article>)}</div>;
 }
 
-function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void }) {
+function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose: () => void; onCreditsUsed: (amount: number) => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [result, setResult] = useState<GenerationResult | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
-  const Icon = tool.icon;
-  const isInstagram = tool.id === 'legendas';
+	  const [saved, setSaved] = useState(false);
+	  const Icon = tool.icon;
+	  const isInstagram = tool.id === 'legendas';
+	  const isQRCode = tool.id === 'qrcode';
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
     setSaved(false);
-    setIsPending(true);
-    const answers = tool.fields.map((field) => values[field] ?? '');
-    try {
-      const request = isInstagram
+	    setIsPending(true);
+	    const answers = tool.fields.map((field) => values[field] ?? '');
+	    try {
+	      if (isQRCode) {
+	        const value = answers[0].trim();
+	        const color = answers[1] || '#000000';
+	        if (!value) throw new Error('Informe um link ou texto para gerar o QR Code.');
+	        const remaining = Number(localStorage.getItem(CREDIT_BALANCE_KEY) ?? '10');
+	        if (!Number.isFinite(remaining) || remaining < (tool.cost ?? 0)) throw new Error('Você não tem créditos suficientes para gerar este QR Code.');
+
+	        setResult({ kind: 'qrcode', value, color, url: qrCodeUrl(value, color) });
+	        localStorage.setItem(CREDIT_BALANCE_KEY, String(remaining - (tool.cost ?? 0)));
+	        onCreditsUsed(tool.cost ?? 0);
+
+	        return;
+	      }
+	      const request = isInstagram
         ? {
             toolId: tool.id,
             prompt: `Título ou gancho: ${answers[0]}\nTema e proposta do post: ${answers[1]}\nTamanho desejado: ${answers[2]}`,
@@ -152,20 +177,40 @@ function GenerationPanel({ tool, onClose }: { tool: Tool; onClose: () => void })
     toast.success('Resultado salvo nos favoritos');
   };
 
-  return <div className="workspace-modal-backdrop" role="dialog" aria-modal="true" aria-label={tool.name}>
-    <div className={`workspace-generation-panel ${isInstagram && result ? 'workspace-generation-panel-result' : ''}`}>
+	  const downloadQRCode = async (url: string) => {
+	    try {
+	      const response = await fetch(url);
+	      if (!response.ok) throw new Error('download_failed');
+	      const blobUrl = URL.createObjectURL(await response.blob());
+	      const anchor = document.createElement('a');
+	      anchor.href = blobUrl;
+	      anchor.download = 'orivexa-qrcode.png';
+	      document.body.appendChild(anchor);
+	      anchor.click();
+	      anchor.remove();
+	      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+	    } catch {
+	      window.open(url, '_blank', 'noopener,noreferrer');
+	      toast.info('O QR Code foi aberto em uma nova aba. Toque e salve a imagem.');
+	    }
+	  };
+	  const qrResult = result && typeof result !== 'string' && 'kind' in result ? result : null;
+	  const instagramResult = result && typeof result !== 'string' && !('kind' in result) ? result : null;
+
+	  return <div className="workspace-modal-backdrop" role="dialog" aria-modal="true" aria-label={tool.name}>
+	    <div className={`workspace-generation-panel ${(isInstagram || isQRCode) && result ? 'workspace-generation-panel-result' : ''}`}>
       <div className="workspace-panel-header">
         <div className="workspace-panel-title"><span className={`tool-icon ${tool.accent}`}><Icon size={19} /></span><div><p className="workspace-tool-category">{tool.category}</p><h2>{tool.name}</h2></div></div>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar"><X size={18} /></Button>
       </div>
       {result ? <div className="workspace-result">
         <div className="workspace-result-hero"><div className="workspace-result-orb"><Sparkles size={20} /></div><div><p className="workspace-tool-category">Resultado pronto</p><h3>{isInstagram ? 'Sua legenda está pronta para publicar' : 'Seu resultado'}</h3><span>Revise, copie e salve para usar quando quiser.</span></div></div>
-	        {typeof result === 'string' ? <ResultBlocks text={result} onCopy={copyText} /> : <div className="instagram-result-grid">
-          <section className="instagram-result-card"><div className="instagram-result-card-head"><div><small>TÍTULO DO POST</small><h4>{result.title}</h4></div><Button variant="ghost" size="icon" onClick={() => void copyText(result.title, 'Título')} aria-label="Copiar título"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(result.title, 'Título')}><Copy size={14} /> Copiar título</button></section>
-          <section className="instagram-result-card instagram-caption-card"><div className="instagram-result-card-head"><div><small>LEGENDA</small><p>{result.caption}</p></div><Button variant="ghost" size="icon" onClick={() => void copyText(result.caption, 'Legenda')} aria-label="Copiar legenda"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(result.caption, 'Legenda')}><Copy size={14} /> Copiar legenda</button></section>
+	        {typeof result === 'string' ? <ResultBlocks text={result} onCopy={copyText} /> : qrResult ? <div className="qrcode-result-card"><div className="qrcode-preview"><img src={qrResult.url} alt="QR Code gerado" /></div><div className="qrcode-result-copy"><small>QR CODE PRONTO</small><h4>Seu código foi gerado</h4><p>{qrResult.value}</p><span>Cor escolhida: <i style={{ backgroundColor: qrResult.color }} /> {qrResult.color.toUpperCase()}</span><div className="qrcode-result-actions"><Button className="primary-button" onClick={() => void downloadQRCode(qrResult.url)}><Download size={16} /> Baixar PNG</Button><Button variant="outline" className="outline-button" onClick={() => void copyText(qrResult.value, 'Conteúdo')}><Copy size={16} /> Copiar conteúdo</Button></div></div></div> : <div className="instagram-result-grid">
+	          <section className="instagram-result-card"><div className="instagram-result-card-head"><div><small>TÍTULO DO POST</small><h4>{instagramResult!.title}</h4></div><Button variant="ghost" size="icon" onClick={() => void copyText(instagramResult!.title, 'Título')} aria-label="Copiar título"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(instagramResult!.title, 'Título')}><Copy size={14} /> Copiar título</button></section>
+	          <section className="instagram-result-card instagram-caption-card"><div className="instagram-result-card-head"><div><small>LEGENDA</small><p>{instagramResult!.caption}</p></div><Button variant="ghost" size="icon" onClick={() => void copyText(instagramResult!.caption, 'Legenda')} aria-label="Copiar legenda"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(instagramResult!.caption, 'Legenda')}><Copy size={14} /> Copiar legenda</button></section>
         </div>}
-        <div className="workspace-result-actions"><Button className={`workspace-save-button ${saved ? 'saved' : ''}`} onClick={saveResult} disabled={saved}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Salvo nos favoritos' : 'Salvar nos favoritos'}</Button>{typeof result !== 'string' && <Button variant="outline" className="outline-button" onClick={() => void copyText(`${result.title}\n\n${result.caption}`, 'Título e legenda')}><Copy size={16} /> Copiar tudo</Button>}<Button variant="ghost" onClick={() => setResult(null)}>Gerar novamente</Button></div>
-      </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>Preencha os detalhes e a Orivexa prepara um conteúdo pronto para editar e publicar.</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : 'Escreva com suas palavras...'} /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> Gerando...</> : <><WandSparkles size={16} /> Gerar com IA</>}</Button></div></form>}
+        <div className="workspace-result-actions"><Button className={`workspace-save-button ${saved ? 'saved' : ''}`} onClick={saveResult} disabled={saved}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Salvo nos favoritos' : 'Salvar nos favoritos'}</Button>{instagramResult && <Button variant="outline" className="outline-button" onClick={() => void copyText(`${instagramResult.title}\n\n${instagramResult.caption}`, 'Título e legenda')}><Copy size={16} /> Copiar tudo</Button>}<Button variant="ghost" onClick={() => setResult(null)}>Gerar novamente</Button></div>
+	    </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>{isQRCode ? `Este gerador consome ${tool.cost} créditos por código criado.` : 'Preencha os detalhes e a Orivexa prepara um conteúdo pronto para editar e publicar.'}</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : isQRCode ? 'Ex.: https://orivexa-ai.pages.dev' : 'Escreva com suas palavras...'} /> : isQRCode ? <input className="workspace-color-input" type="color" value={values[field] ?? '#000000'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} aria-label="Escolher cor do QR Code" /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> {isQRCode ? 'Gerando...' : 'Gerando...'}</> : <><WandSparkles size={16} /> {isQRCode ? `Gerar QR Code (${tool.cost} créditos)` : 'Gerar com IA'}</>}</Button></div></form>}
     </div>
   </div>;
 }
@@ -179,10 +224,15 @@ export default function Workspace() {
 	  const [activeView, setActiveView] = useState("Todas as ferramentas");
 	  const [mobileSidebar, setMobileSidebar] = useState(false);
 	  const [showSocialAd, setShowSocialAd] = useState(true);
+	  const [credits, setCredits] = useState(() => {
+	    if (typeof window === 'undefined') return 10;
+	    const stored = Number(localStorage.getItem(CREDIT_BALANCE_KEY));
+	    return Number.isFinite(stored) ? Math.max(0, Math.min(10, stored)) : 10;
+	  });
   const filteredTools = useMemo(() => tools.filter((tool) => { const matchesCategory = category === "Tudo" || tool.category === category; const matchesView = activeView !== "Favoritos" || favorites.includes(tool.id); const needle = query.toLocaleLowerCase("pt-BR"); return matchesCategory && matchesView && (!needle || `${tool.name} ${tool.description}`.toLocaleLowerCase("pt-BR").includes(needle)); }), [activeView, category, favorites, query]);
   const toggleFavorite = (id: string) => setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
 
   if (loading || !user) return <main className="workspace-loading"><div><Sparkles size={22} /><p>Preparando seu workspace...</p></div></main>;
 
-	  return <div className="workspace-shell"><aside className={`workspace-sidebar ${mobileSidebar ? "open" : ""}`}><div className="workspace-sidebar-top"><WorkspaceLogo /><button className="workspace-close-sidebar" onClick={() => setMobileSidebar(false)} aria-label="Fechar menu"><X size={18} /></button></div><div className="workspace-profile"><span>{user.name.slice(0, 1).toUpperCase()}</span><div><strong>{user.name.split(" ")[0] || "Criador"}</strong><small>Plano gratuito</small></div><ChevronRight size={15} /></div><nav className="workspace-nav" aria-label="Workspace"><p>SEU ESPAÇO</p><button className={activeView === "Todas as ferramentas" ? "active" : ""} onClick={() => { setActiveView("Todas as ferramentas"); setMobileSidebar(false); }}><Grid2X2 size={17} /> Todas as ferramentas</button><button className={activeView === "Favoritos" ? "active" : ""} onClick={() => { setActiveView("Favoritos"); setMobileSidebar(false); }}><span className="workspace-nav-star">★</span> Favoritos <em>{favorites.length}</em></button><button className="workspace-nav-disabled" disabled><History size={17} /> Histórico <small>Em breve</small></button><p className="workspace-nav-divider">CONTA</p><button className="workspace-nav-disabled" disabled><Settings2 size={17} /> Configurações <small>Em breve</small></button><button className="workspace-nav-disabled" disabled><HelpCircle size={17} /> Ajuda <small>Em breve</small></button></nav><div className="workspace-sidebar-bottom"><div className="workspace-credit"><span><Zap size={14} /> Créditos disponíveis</span><strong>10 <small>/ 10</small></strong><div><i /></div><p>Renova no próximo ciclo</p></div><button className="workspace-logout" onClick={() => void logout()}><LogOut size={16} /> Sair da conta</button></div></aside><div className="workspace-content"><header className="workspace-topbar"><button className="workspace-menu" onClick={() => setMobileSidebar(true)} aria-label="Abrir menu"><Menu size={20} /></button><div className="workspace-breadcrumb"><Link href="/">Orivexa AI</Link><ChevronRight size={14} /><strong>Workspace</strong></div><div className="workspace-topbar-actions"><div className="workspace-topbar-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar ferramenta" /><kbd>⌘ K</kbd></div><button className="workspace-topbar-logout" onClick={() => void logout()}><LogOut size={15} /> Sair</button><span className="workspace-topbar-avatar">{user.name.slice(0, 1).toUpperCase()}</span></div></header><main className="workspace-main"><section className="workspace-welcome"><div><span className="workspace-status"><i /> IA disponível</span><h1>Olá, {user.name.split(" ")[0] || "criador"}.<br /><span>O que vamos criar hoje?</span></h1><p>Escolha um ponto de partida e deixe a Orivexa organizar o próximo passo.</p></div><div className="workspace-welcome-art"><div><Sparkles size={20} /><span>IDEIAS EM<br />MOVIMENTO</span></div><b /><b /><b /></div></section><section className="workspace-summary"><div><span>Seu espaço</span><strong>{tools.length} ferramentas</strong><small>para conteúdo, negócios e produtividade</small></div><div><span>Favoritos</span><strong>{favorites.length || "—"}</strong><small>atalhos salvos por você</small></div><div><span>Última atividade</span><strong>Comece agora</strong><small>seu histórico aparecerá aqui</small></div></section><section className="workspace-catalog"><div className="workspace-catalog-heading"><div><p className="eyebrow">Catálogo Orivexa</p><h2>{activeView}</h2></div><span>{filteredTools.length} {filteredTools.length === 1 ? "ferramenta" : "ferramentas"}</span></div><div className="workspace-filters"><div className="workspace-filter-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Encontre uma ferramenta..." /></div><div className="workspace-category-tabs">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div></div>{filteredTools.length ? <div className="workspace-tool-grid">{filteredTools.map((tool, index) => <Fragment key={tool.id}><ToolCard tool={tool} favorite={favorites.includes(tool.id)} onFavorite={() => toggleFavorite(tool.id)} onSelect={() => setSelectedTool(tool)} />{index === 2 && <div className="workspace-grid-ad"><AdSlot format="banner-wide" /><AdSlot format="banner-mobile" /></div>}</Fragment>)}</div> : <div className="workspace-empty"><Sparkles size={22} /><h3>Nenhuma ferramenta encontrada</h3><p>Tente outro termo ou salve uma ferramenta nos favoritos para vê-la aqui.</p><button onClick={() => { setQuery(""); setCategory("Tudo"); setActiveView("Todas as ferramentas"); }}>Limpar filtros</button></div>}</section></main></div>{showSocialAd && <aside className="workspace-social-float" aria-label="Publicidade"><button className="workspace-social-close" onClick={() => setShowSocialAd(false)} aria-label="Fechar publicidade">×</button><AdSlot format="social" /></aside>}{selectedTool && <GenerationPanel tool={selectedTool} onClose={() => setSelectedTool(null)} />}</div>;
+		  return <div className="workspace-shell"><aside className={`workspace-sidebar ${mobileSidebar ? "open" : ""}`}><div className="workspace-sidebar-top"><WorkspaceLogo /><button className="workspace-close-sidebar" onClick={() => setMobileSidebar(false)} aria-label="Fechar menu"><X size={18} /></button></div><div className="workspace-profile"><span>{user.name.slice(0, 1).toUpperCase()}</span><div><strong>{user.name.split(" ")[0] || "Criador"}</strong><small>Plano gratuito</small></div><ChevronRight size={15} /></div><nav className="workspace-nav" aria-label="Workspace"><p>SEU ESPAÇO</p><button className={activeView === "Todas as ferramentas" ? "active" : ""} onClick={() => { setActiveView("Todas as ferramentas"); setMobileSidebar(false); }}><Grid2X2 size={17} /> Todas as ferramentas</button><button className={activeView === "Favoritos" ? "active" : ""} onClick={() => { setActiveView("Favoritos"); setMobileSidebar(false); }}><span className="workspace-nav-star">★</span> Favoritos <em>{favorites.length}</em></button><button className="workspace-nav-disabled" disabled><History size={17} /> Histórico <small>Em breve</small></button><p className="workspace-nav-divider">CONTA</p><button className="workspace-nav-disabled" disabled><Settings2 size={17} /> Configurações <small>Em breve</small></button><button className="workspace-nav-disabled" disabled><HelpCircle size={17} /> Ajuda <small>Em breve</small></button></nav><div className="workspace-sidebar-bottom"><div className="workspace-credit"><span><Zap size={14} /> Créditos disponíveis</span><strong>{credits} <small>/ 10</small></strong><div><i style={{ width: `${credits * 10}%` }} /></div><p>QR Code consome 2 créditos</p></div><button className="workspace-logout" onClick={() => void logout()}><LogOut size={16} /> Sair da conta</button></div></aside><div className="workspace-content"><header className="workspace-topbar"><button className="workspace-menu" onClick={() => setMobileSidebar(true)} aria-label="Abrir menu"><Menu size={20} /></button><div className="workspace-breadcrumb"><Link href="/">Orivexa AI</Link><ChevronRight size={14} /><strong>Workspace</strong></div><div className="workspace-topbar-actions"><div className="workspace-topbar-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar ferramenta" /><kbd>⌘ K</kbd></div><button className="workspace-topbar-logout" onClick={() => void logout()}><LogOut size={15} /> Sair</button><span className="workspace-topbar-avatar">{user.name.slice(0, 1).toUpperCase()}</span></div></header><main className="workspace-main"><section className="workspace-welcome"><div><span className="workspace-status"><i /> IA disponível</span><h1>Olá, {user.name.split(" ")[0] || "criador"}.<br /><span>O que vamos criar hoje?</span></h1><p>Escolha um ponto de partida e deixe a Orivexa organizar o próximo passo.</p></div><div className="workspace-welcome-art"><div><Sparkles size={20} /><span>IDEIAS EM<br />MOVIMENTO</span></div><b /><b /><b /></div></section><section className="workspace-summary"><div><span>Seu espaço</span><strong>{tools.length} ferramentas</strong><small>para conteúdo, negócios e produtividade</small></div><div><span>Favoritos</span><strong>{favorites.length || "—"}</strong><small>atalhos salvos por você</small></div><div><span>Última atividade</span><strong>Comece agora</strong><small>seu histórico aparecerá aqui</small></div></section><section className="workspace-catalog"><div className="workspace-catalog-heading"><div><p className="eyebrow">Catálogo Orivexa</p><h2>{activeView}</h2></div><span>{filteredTools.length} {filteredTools.length === 1 ? "ferramenta" : "ferramentas"}</span></div><div className="workspace-filters"><div className="workspace-filter-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Encontre uma ferramenta..." /></div><div className="workspace-category-tabs">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div></div>{filteredTools.length ? <div className="workspace-tool-grid">{filteredTools.map((tool, index) => <Fragment key={tool.id}><ToolCard tool={tool} favorite={favorites.includes(tool.id)} onFavorite={() => toggleFavorite(tool.id)} onSelect={() => setSelectedTool(tool)} />{index === 2 && <div className="workspace-grid-ad"><AdSlot format="banner-wide" /><AdSlot format="banner-mobile" /></div>}</Fragment>)}</div> : <div className="workspace-empty"><Sparkles size={22} /><h3>Nenhuma ferramenta encontrada</h3><p>Tente outro termo ou salve uma ferramenta nos favoritos para vê-la aqui.</p><button onClick={() => { setQuery(""); setCategory("Tudo"); setActiveView("Todas as ferramentas"); }}>Limpar filtros</button></div>}</section></main></div>{showSocialAd && <aside className="workspace-social-float" aria-label="Publicidade"><button className="workspace-social-close" onClick={() => setShowSocialAd(false)} aria-label="Fechar publicidade">×</button><AdSlot format="social" /></aside>}{selectedTool && <GenerationPanel tool={selectedTool} onClose={() => setSelectedTool(null)} onCreditsUsed={(amount) => setCredits((current) => Math.max(0, current - amount))} />}</div>;
 }

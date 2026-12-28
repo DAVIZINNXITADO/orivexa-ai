@@ -13,8 +13,9 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 
 ## Primeira versão funcional
 - Landing page pública em `/` com proposta de valor, benefícios, fluxo de uso, planos, rodapé institucional e CTAs para conta; a busca e o catálogo interativo vivem no workspace autenticado.
-- Catálogo inicial com dez ferramentas: legendas para Instagram, ideias para vídeos, nomes para empresas, descrições de produtos, mensagens profissionais, textos, títulos, assistente, ideias de negócios e roteiros.
+- Catálogo com onze ferramentas: legendas para Instagram, ideias para vídeos, nomes para empresas, descrições de produtos, mensagens profissionais, textos, títulos, assistente, ideias de negócios, roteiros e gerador de QR Code.
 - Cada ferramenta deve ter formulário, estados de carregamento/erro, área de resultado, copiar e gerar novamente.
+- O gerador de QR Code aceita URL ou texto, permite escolher a cor, exibe o código e oferece download PNG; cada geração consome 2 créditos.
 - A geração de IA deve usar o backend real, sem respostas fictícias e sem chaves no frontend.
 - Conta acessível em `/conta`, com entrada/criação via provedores OAuth habilitados pela plataforma, perfil autenticado e logout. O produto não promete senha própria quando essa modalidade não está configurada.
 - Workspace autenticado em `/workspace` com menu lateral, busca, favoritos, categorias, indicador de créditos e catálogo de ferramentas; histórico e configurações podem permanecer sinalizados como próximos recursos.
