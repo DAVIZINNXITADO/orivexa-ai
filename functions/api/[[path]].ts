@@ -22,6 +22,7 @@ type GenerateInput = { toolId?: unknown; prompt?: unknown; context?: unknown };
 type AiResult = {
   response?: unknown;
   choices?: Array<{ message?: { content?: unknown } }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
 };
 
 function json(data: unknown, init?: ResponseInit) {
@@ -82,13 +83,13 @@ async function generate(input: GenerateInput, env: Env) {
       throw new Error(`workers_ai_http_${response.status}_${providerCode}`);
 	    }
 	  }
-	  const payload = JSON.parse(rawPayload) as { result?: AiResult } & AiResult;
+  const payload = JSON.parse(rawPayload) as { result?: AiResult } & AiResult;
   const directText = typeof payload.result?.response === "string" ? payload.result.response : "";
   const chatText = typeof payload.choices?.[0]?.message?.content === "string" ? payload.choices[0].message.content : "";
   const nestedChatText = typeof payload.result?.choices?.[0]?.message?.content === "string" ? payload.result.choices[0].message.content : "";
   const text = (directText || chatText || nestedChatText).trim();
   if (!text) throw new Error("empty_workers_ai_response");
-  return { text, model: MODEL };
+  return { text, model: MODEL, usage: payload.usage ?? payload.result?.usage };
 }
 
 export const onRequest = async ({ request, env }: { request: Request; env: Env }) => {

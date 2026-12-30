@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 type AdSlotProps = {
 	  format: "banner-mobile" | "banner-wide" | "widget" | "social";
@@ -75,6 +76,7 @@ export function AdSlot({ format, className = "" }: AdSlotProps) {
       script.setAttribute("fetchpriority", "high");
       slot.appendChild(script);
       setLoaded(true);
+      trackEvent({ type: "ad_impression", format });
     };
 
     if (!("IntersectionObserver" in window)) {

@@ -10,13 +10,24 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Account from "./pages/Account";
 import Home from "./pages/Home";
 import Workspace from "./pages/Workspace";
+import Dashboard from "./pages/Dashboard";
+import { trackEvent } from "./lib/analytics";
+import { useLocation } from "wouter";
 
 function Router() {
+  const [location] = useLocation();
+
+  useEffect(() => {
+    trackEvent({ type: "page_view", path: location });
+  }, [location]);
+
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/workspace" component={Workspace} />
       <Route path="/workspace/:toolId" component={Workspace} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/analytics" component={Dashboard} />
       <Route path="/login" component={Account} />
       <Route path="/conta" component={Account} />
       <Route path="/404" component={NotFound} />

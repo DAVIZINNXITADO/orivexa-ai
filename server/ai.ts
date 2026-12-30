@@ -20,6 +20,7 @@ const TOOL_INSTRUCTIONS: Record<string, string> = {
 
 type GroqResponse = {
   choices?: Array<{ message?: { content?: unknown } }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
 };
 
 function clean(value: string, max: number) {
@@ -89,7 +90,7 @@ export async function generateToolContent(input: {
     const content = response.choices?.[0]?.message?.content;
     const text = typeof content === "string" ? content.trim() : "";
     if (!text) throw new Error("empty_groq_response");
-    return { text, model: MODEL };
+    return { text, model: MODEL, usage: response.usage };
   } catch (error) {
     console.error("[AI] generation_failed", error instanceof Error ? error.name : "unknown");
     throw new TRPCError({

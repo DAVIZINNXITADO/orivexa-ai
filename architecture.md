@@ -64,3 +64,10 @@ Wordmark “Orivexa” com o “i” tratado como uma faísca vertical; símbolo
 - `/` é uma landing page pública, com narrativa curta, prévia visual do produto, recursos, processo, planos e chamadas para ação.
 - `/workspace` é a área autenticada de trabalho: navegação lateral persistente, busca duplicada no topo e no catálogo, filtros por categoria, favoritos, créditos e geração real de IA.
 - O login continua em `/login`; após autenticar, a conta aponta para o workspace. `/conta` permanece somente como alias de compatibilidade.
+
+## Analytics e telemetria
+- `client/src/lib/analytics.ts` define o contrato de eventos (`page_view`, `tool_open`, `generation_success`, `generation_error`, `credit_spend` e `ad_impression`), retenção local limitada e exportação CSV.
+- `App.tsx`, `Workspace.tsx` e `AdSlot.tsx` registram ações reais sem armazenar prompts, conteúdo gerado ou cliques cross-origin de anúncios.
+- `/dashboard` e `/analytics` são rotas autenticadas que agregam apenas eventos deste navegador/dispositivo, sinalizando claramente a origem e estados sem dados.
+- Os handlers de IA propagam `usage.total_tokens` quando o provedor retorna esse campo; ausência do campo permanece como dado ausente, nunca estimado.
+- A evolução server-side deve migrar o mesmo contrato para uma tabela de telemetria com retenção, controle de acesso e agregações por usuário/projeto. CTR, CPR e receita exigem API autorizada do provedor de anúncios e não são inferidos no cliente.

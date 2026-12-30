@@ -37,3 +37,10 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 ## Entrega esperada
 - Código funcional, migrações, autenticação, ferramentas, painel administrativo, testes, documentação de ambiente e instruções de publicação.
 - Registrar claramente o que está concluído e o que depende de credenciais externas.
+
+## Dashboard e analytics
+- Área autenticada disponível em `/dashboard`, com alias `/analytics`, período de 7/30/90 dias, atualização manual e exportação CSV.
+- O dashboard exibe page views, gerações concluídas, tokens somente quando retornados pelo provedor, créditos tarifados, impressões de anúncios, atividade diária e ranking de ferramentas.
+- Eventos atuais são coletados de ações reais no navegador e mantidos localmente com retenção limitada; prompts, respostas e dados pessoais não entram no payload de telemetria.
+- CTR, CPR, RPM, receita e métricas consolidadas entre dispositivos devem aparecer como indisponíveis até existir integração autorizada com a API do provedor de anúncios e uma fonte persistente server-side.
+- O workspace deve oferecer acesso visível ao Analytics, sem alterar a separação entre landing pública e área autenticada.
