@@ -97,7 +97,7 @@ function parseInstagramResult(text: string): InstagramResult {
 }
 
 function cleanGeneratedText(text: string) {
-  return text.replace(/\*{1,3}|_{2,3}|`{1,3}/g, '').replace(/^\s*#{1,6}\s*/gm, '').replace(/^\s*[-•]\s*/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  return text.replace(/\*{1,3}|_{2,3}|`{1,3}/g, '').replace(/^\s*#{1,6}\s*/gm, '').replace(/^\s*[-•]\s*/gm, '').replace(/^\s*(?:aqui estão|a seguir|claro,|com base no que você pediu)[^\n]*\n?/gim, '').replace(/\b2025\b/g, '2026').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, label: string) => void }) {
@@ -115,7 +115,7 @@ function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, l
     else current = { label: 'Resultado', body: [line] };
   }
   if (current) blocks.push({ label: current.label, body: current.body.join('\n').trim() });
-  return <div className="workspace-clean-result">{blocks.filter((block) => block.body).map((block, index) => <article className="workspace-clean-card" key={`${block.label}-${index}`}><div className="workspace-clean-card-content"><small>{block.label}</small><p>{block.body}</p></div><button onClick={() => onCopy(`${block.label}\n${block.body}`, block.label)} aria-label={`Copiar ${block.label}`}><Copy size={15} /> Copiar</button></article>)}</div>;
+  return <div className="workspace-clean-result">{blocks.filter((block) => block.body).map((block, index) => <article className="workspace-clean-card" key={`${block.label}-${index}`}><div className="workspace-clean-card-content"><small>{block.label}</small><p>{block.body}</p></div><button onClick={() => onCopy(block.body, "Conteúdo")} aria-label="Copiar conteúdo"><Copy size={15} /> Copiar conteúdo</button></article>)}</div>;
 }
 
 function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose: () => void; onCreditsUsed: (amount: number) => void }) {
