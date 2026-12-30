@@ -68,6 +68,6 @@ Wordmark “Orivexa” com o “i” tratado como uma faísca vertical; símbolo
 ## Analytics e telemetria
 - `client/src/lib/analytics.ts` define o contrato de eventos (`page_view`, `tool_open`, `generation_success`, `generation_error`, `credit_spend` e `ad_impression`), retenção local limitada e exportação CSV.
 - `App.tsx`, `Workspace.tsx` e `AdSlot.tsx` registram ações reais sem armazenar prompts, conteúdo gerado ou cliques cross-origin de anúncios.
-- `/dashboard` e `/analytics` são rotas autenticadas que agregam apenas eventos deste navegador/dispositivo, sinalizando claramente a origem e estados sem dados.
+- `/dashboard` e `/analytics` são rotas reservadas à central operacional do proprietário, visualmente separadas do workspace e sem link no menu comum; enquanto não houver telemetria persistente, sinalizam claramente a origem local e os estados sem dados.
 - Os handlers de IA propagam `usage.total_tokens` quando o provedor retorna esse campo; ausência do campo permanece como dado ausente, nunca estimado.
 - A evolução server-side deve migrar o mesmo contrato para uma tabela de telemetria com retenção, controle de acesso e agregações por usuário/projeto. CTR, CPR e receita exigem API autorizada do provedor de anúncios e não são inferidos no cliente.
