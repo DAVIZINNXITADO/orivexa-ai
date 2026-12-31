@@ -130,6 +130,7 @@ export default function Home() {
         </section>
 
         <div className="landing-ad-band"><AdSlot format="banner-wide" /><AdSlot format="banner-mobile" /></div>
+        <div className="landing-new-year-banner"><div><span className="new-year-banner-kicker">ESPECIAL ORIVEXA AI · 2027</span><h2>Feche o ano com gratidão. Comece o próximo com intenção.</h2><p>Crie uma mensagem personalizada para compartilhar com quem importa.</p></div><Link href="/ano-novo" className="landing-new-year-link">Abrir experiência <ArrowRight size={15} /></Link></div>
 
         <section id="recursos" className="landing-section landing-section-muted">
           <div className="landing-container">

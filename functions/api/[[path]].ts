@@ -15,6 +15,7 @@ const TOOL_INSTRUCTIONS: Record<string, string> = {
 	  assistente: "Ofereça 3 caminhos possíveis para a situação, com próximos passos objetivos e uma recomendação final.",
 	  negocios: "Sugira 5 ideias de negócio realistas, cada uma com público, problema, proposta e primeiro experimento.",
 	  roteiros: "Crie 3 opções de roteiro diferentes, cada uma com abertura, desenvolvimento, encerramento e indicações de cena.",
+  tradutor: "Traduza o texto integralmente para o idioma de destino informado. Preserve sentido, nomes próprios, formatação e tom. Entregue apenas a tradução, sem explicações ou prefácios.",
 };
 
 type Env = { CF_AI_API_TOKEN?: string; ADSTERRA_API_KEY?: string };

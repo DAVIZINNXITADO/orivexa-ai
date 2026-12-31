@@ -23,6 +23,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   MessageSquareText,
+  Languages,
+  ShieldCheck,
+  Timer,
   Search,
   Settings2,
   Sparkles,
@@ -32,7 +35,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Fragment, FormEvent, useMemo, useState } from "react";
+import { Fragment, FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { toast } from "sonner";
 import { trackEvent } from "@/lib/analytics";
@@ -51,6 +54,10 @@ const tools: Tool[] = [
 	  { id: "negocios", name: "Ideias de negócios", description: "Cruze seus interesses com problemas reais que merecem solução.", category: "Negócios", icon: Lightbulb, accent: "amber", fields: ["Seus interesses ou habilidades", "Quanto tempo você tem?"] },
 	  { id: "assistente", name: "Assistente Orivexa", description: "Converse para organizar ideias, tarefas e próximos passos.", category: "Produtividade", icon: Sparkles, accent: "pink", fields: ["O que você quer resolver hoje?"], badge: "Mais útil" },
 	  { id: "profissionais", name: "Mensagens profissionais", description: "Escreva com firmeza, contexto e cuidado em poucos minutos.", category: "Produtividade", icon: MessageSquareText, accent: "amber", fields: ["Qual é a situação?", "Para quem você vai enviar?"] },
+  { id: "contador-palavras", name: "Contador de palavras", description: "Veja palavras, caracteres, frases e tempo estimado de leitura.", category: "Produtividade", icon: FileText, accent: "blue", fields: ["Cole ou escreva seu texto"], badge: "Mais rápido" },
+  { id: "gerador-senhas", name: "Gerador de senhas", description: "Crie senhas fortes e personalizáveis para suas contas.", category: "Produtividade", icon: ShieldCheck, accent: "green", fields: ["Tamanho da senha", "Incluir símbolos?", "Incluir números?"], badge: "Mais útil" },
+  { id: "tradutor", name: "Tradutor de textos", description: "Traduza textos preservando o sentido e o tom da mensagem.", category: "Conteúdo", icon: Languages, accent: "cyan", fields: ["Texto para traduzir", "Idioma de destino"], badge: "Para criar" },
+  { id: "contagem-regressiva", name: "Contagem regressiva", description: "Descubra quanto falta para uma data ou quanto tempo já passou.", category: "Produtividade", icon: Timer, accent: "violet", fields: ["Data e hora de referência", "Nome do evento"], badge: "Ao vivo" },
 ];
 
 const categories = ["Tudo", "Conteúdo", "Negócios", "Produtividade"];
@@ -125,10 +132,28 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
   const [result, setResult] = useState<GenerationResult | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState('');
+  const [countdownTarget, setCountdownTarget] = useState<string | null>(null);
 	  const [saved, setSaved] = useState(false);
 	  const Icon = tool.icon;
 	  const isInstagram = tool.id === 'legendas';
 	  const isQRCode = tool.id === 'qrcode';
+
+  useEffect(() => {
+    if (tool.id !== 'contagem-regressiva' || !countdownTarget) return;
+    const update = () => {
+      const difference = new Date(countdownTarget).getTime() - Date.now();
+      const totalSeconds = Math.floor(Math.abs(difference) / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const eventName = values['Nome do evento']?.trim() || 'seu evento';
+      setResult(difference >= 0 ? `CONTAGEM REGRESSIVA PARA ${eventName.toUpperCase()}:\nFaltam ${days} dias, ${hours} horas, ${minutes} minutos e ${seconds} segundos.` : `TEMPO DECORRIDO DESDE ${eventName.toUpperCase()}:\nJá se passaram ${days} dias, ${hours} horas, ${minutes} minutos e ${seconds} segundos.`);
+    };
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [countdownTarget, tool.id, values]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -137,6 +162,45 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
 	    setIsPending(true);
 	    const answers = tool.fields.map((field) => values[field] ?? '');
 	    try {
+      if (tool.id === 'contador-palavras') {
+        const text = answers[0].trim();
+        if (!text) throw new Error('Cole ou escreva um texto para contar.');
+        const words = text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? [];
+        const sentences = text.split(/[.!?]+/).map((part) => part.trim()).filter(Boolean).length;
+        setResult(`PALAVRAS: ${words.length}\nCARACTERES: ${text.length}\nFRASES: ${sentences}\nTEMPO DE LEITURA: aproximadamente ${Math.max(1, Math.ceil(words.length / 200))} min`);
+        trackEvent({ type: 'generation_success', toolId: tool.id, model: 'local' });
+        return;
+      }
+      if (tool.id === 'gerador-senhas') {
+        const length = Math.min(64, Math.max(8, Number(answers[0]) || 16));
+        const includeSymbols = !answers[1] || /sim|s|yes/i.test(answers[1]);
+        const includeNumbers = !answers[2] || /sim|s|yes/i.test(answers[2]);
+        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+        const numbers = '23456789';
+        const symbols = '!@#$%&*+=?-_';
+        const pool = letters + (includeNumbers ? numbers : '') + (includeSymbols ? symbols : '');
+        const values = new Uint32Array(length);
+        crypto.getRandomValues(values);
+        const password = Array.from(values, (value) => pool[value % pool.length]).join('');
+        setResult(`SENHA GERADA:\n${password}\n\nTAMANHO: ${length} caracteres\nFORÇA: alta`);
+        trackEvent({ type: 'generation_success', toolId: tool.id, model: 'local' });
+        return;
+      }
+      if (tool.id === 'contagem-regressiva') {
+        const target = new Date(answers[0]);
+        if (Number.isNaN(target.getTime())) throw new Error('Informe uma data e hora válidas.');
+        const difference = target.getTime() - Date.now();
+        const totalSeconds = Math.floor(Math.abs(difference) / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        const eventName = answers[1].trim() || 'seu evento';
+        setCountdownTarget(answers[0]);
+        setResult(difference >= 0 ? `CONTAGEM REGRESSIVA PARA ${eventName.toUpperCase()}:\nFaltam ${days} dias, ${hours} horas, ${minutes} minutos e ${seconds} segundos.` : `TEMPO DECORRIDO DESDE ${eventName.toUpperCase()}:\nJá se passaram ${days} dias, ${hours} horas, ${minutes} minutos e ${seconds} segundos.`);
+        trackEvent({ type: 'generation_success', toolId: tool.id, model: 'local' });
+        return;
+      }
 	      if (isQRCode) {
 	        const value = answers[0].trim();
 	        const color = answers[1] || '#000000';
@@ -203,6 +267,7 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
 	  };
 	  const qrResult = result && typeof result !== 'string' && 'kind' in result ? result : null;
 	  const instagramResult = result && typeof result !== 'string' && !('kind' in result) ? result : null;
+  const generatedPassword = typeof result === 'string' ? result.match(/^SENHA GERADA:\n([^\n]+)/)?.[1] ?? null : null;
 
 	  return <div className="workspace-modal-backdrop" role="dialog" aria-modal="true" aria-label={tool.name}>
 	    <div className={`workspace-generation-panel ${(isInstagram || isQRCode) && result ? 'workspace-generation-panel-result' : ''}`}>
@@ -212,12 +277,12 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
       </div>
       {result ? <div className="workspace-result">
         <div className="workspace-result-hero"><div className="workspace-result-orb"><Sparkles size={20} /></div><div><p className="workspace-tool-category">Resultado pronto</p><h3>{isInstagram ? 'Sua legenda está pronta para publicar' : 'Seu resultado'}</h3><span>Revise, copie e salve para usar quando quiser.</span></div></div>
-	        {typeof result === 'string' ? <ResultBlocks text={result} onCopy={copyText} /> : qrResult ? <div className="qrcode-result-card"><div className="qrcode-preview"><img src={qrResult.url} alt="QR Code gerado" /></div><div className="qrcode-result-copy"><small>QR CODE PRONTO</small><h4>Seu código foi gerado</h4><p>{qrResult.value}</p><span>Cor escolhida: <i style={{ backgroundColor: qrResult.color }} /> {qrResult.color.toUpperCase()}</span><div className="qrcode-result-actions"><Button className="primary-button" onClick={() => void downloadQRCode(qrResult.url)}><Download size={16} /> Baixar PNG</Button><Button variant="outline" className="outline-button" onClick={() => void copyText(qrResult.value, 'Conteúdo')}><Copy size={16} /> Copiar conteúdo</Button></div></div></div> : <div className="instagram-result-grid">
+	        {typeof result === 'string' ? tool.id === 'gerador-senhas' && generatedPassword ? <div className="workspace-password-result"><small>SENHA GERADA</small><strong>{generatedPassword}</strong><p>Copie somente a senha. As configurações ficam separadas para você consultar quando precisar.</p><Button className="primary-button" onClick={() => void copyText(generatedPassword, 'Senha')}><Copy size={16} /> Copiar somente a senha</Button></div> : <ResultBlocks text={result} onCopy={copyText} /> : qrResult ? <div className="qrcode-result-card"><div className="qrcode-preview"><img src={qrResult.url} alt="QR Code gerado" /></div><div className="qrcode-result-copy"><small>QR CODE PRONTO</small><h4>Seu código foi gerado</h4><p>{qrResult.value}</p><span>Cor escolhida: <i style={{ backgroundColor: qrResult.color }} /> {qrResult.color.toUpperCase()}</span><div className="qrcode-result-actions"><Button className="primary-button" onClick={() => void downloadQRCode(qrResult.url)}><Download size={16} /> Baixar PNG</Button><Button variant="outline" className="outline-button" onClick={() => void copyText(qrResult.value, 'Conteúdo')}><Copy size={16} /> Copiar conteúdo</Button></div></div></div> : <div className="instagram-result-grid">
 	          <section className="instagram-result-card"><div className="instagram-result-card-head"><div><small>TÍTULO DO POST</small><h4>{instagramResult!.title}</h4></div><Button variant="ghost" size="icon" onClick={() => void copyText(instagramResult!.title, 'Título')} aria-label="Copiar título"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(instagramResult!.title, 'Título')}><Copy size={14} /> Copiar título</button></section>
 	          <section className="instagram-result-card instagram-caption-card"><div className="instagram-result-card-head"><div><small>LEGENDA</small><p>{instagramResult!.caption}</p></div><Button variant="ghost" size="icon" onClick={() => void copyText(instagramResult!.caption, 'Legenda')} aria-label="Copiar legenda"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(instagramResult!.caption, 'Legenda')}><Copy size={14} /> Copiar legenda</button></section>
         </div>}
         <div className="workspace-result-actions"><Button className={`workspace-save-button ${saved ? 'saved' : ''}`} onClick={saveResult} disabled={saved}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Salvo nos favoritos' : 'Salvar nos favoritos'}</Button>{instagramResult && <Button variant="outline" className="outline-button" onClick={() => void copyText(`${instagramResult.title}\n\n${instagramResult.caption}`, 'Título e legenda')}><Copy size={16} /> Copiar tudo</Button>}<Button variant="ghost" onClick={() => setResult(null)}>Gerar novamente</Button></div>
-	    </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>{isQRCode ? `Este gerador consome ${tool.cost} créditos por código criado.` : 'Preencha os detalhes e a Orivexa prepara um conteúdo pronto para editar e publicar.'}</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : isQRCode ? 'Ex.: https://orivexa-ai.pages.dev' : 'Escreva com suas palavras...'} /> : isQRCode ? <input className="workspace-color-input" type="color" value={values[field] ?? '#000000'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} aria-label="Escolher cor do QR Code" /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> {isQRCode ? 'Gerando...' : 'Gerando...'}</> : <><WandSparkles size={16} /> {isQRCode ? `Gerar QR Code (${tool.cost} créditos)` : 'Gerar com IA'}</>}</Button></div></form>}
+	    </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>{isQRCode ? `Este gerador consome ${tool.cost} créditos por código criado.` : 'Preencha os detalhes e a Orivexa prepara um conteúdo pronto para editar e publicar.'}</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{tool.id === 'gerador-senhas' && index === 0 ? <Input required type="number" min={8} max={64} value={values[field] ?? '16'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Entre 8 e 64" /> : tool.id === 'gerador-senhas' && index > 0 ? <div className="workspace-choice-row">{['Sim', 'Não'].map((choice) => <button type="button" key={choice} className={values[field] === choice ? 'active' : ''} onClick={() => setValues({ ...values, [field]: choice })}>{choice}</button>)}</div> : tool.id === 'tradutor' && index === 1 ? <select required className="workspace-select" value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })}><option value="">Escolha o idioma de destino</option><option>Português (Brasil)</option><option>Inglês</option><option>Espanhol</option><option>Francês</option><option>Italiano</option><option>Alemão</option><option>Japonês</option><option>Coreano</option></select> : index === 0 && tool.id === 'contagem-regressiva' ? <input required type="datetime-local" value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /> : index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : isQRCode ? 'Ex.: https://orivexa-ai.pages.dev' : 'Escreva com suas palavras...'} /> : isQRCode ? <input className="workspace-color-input" type="color" value={values[field] ?? '#000000'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} aria-label="Escolher cor do QR Code" /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> {isQRCode ? 'Gerando...' : 'Gerando...'}</> : <><WandSparkles size={16} /> {isQRCode ? `Gerar QR Code (${tool.cost} créditos)` : 'Gerar com IA'}</>}</Button></div></form>}
     </div>
   </div>;
 }

@@ -1,0 +1,30 @@
+import { ArrowLeft, Check, Copy, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Link } from "wouter";
+import { toast } from "sonner";
+
+function buildMessage(name: string, oldYear: string, newYear: string) {
+  const greeting = name.trim() ? `${name.trim()},` : "Que este novo ciclo,";
+  return `${greeting}
+
+Ao olhar para ${oldYear}, agradeço por cada aprendizado, cada recomeço e por tudo que me trouxe até aqui. Nem todos os dias foram fáceis, mas cada passo ajudou a construir a pessoa que sou hoje.
+
+Que ${newYear} chegue com coragem para tentar, leveza para recomeçar e clareza para escolher o que realmente importa. Que não faltem saúde, amor, boas oportunidades e motivos sinceros para celebrar.
+
+Obrigado, ${oldYear}. Seja bem-vindo, ${newYear}. Que seja um ano de presença, crescimento e novas histórias para guardar.`;
+}
+
+export default function NewYear() {
+  const [name, setName] = useState("");
+  const [oldYear, setOldYear] = useState("2026");
+  const [newYear, setNewYear] = useState("2027");
+  const [message, setMessage] = useState(() => buildMessage("", "2026", "2027"));
+
+  const generate = () => setMessage(buildMessage(name, oldYear, newYear));
+  const copy = async () => {
+    await navigator.clipboard.writeText(message);
+    toast.success("Mensagem de Ano Novo copiada");
+  };
+
+  return <main className="new-year-page"><header className="new-year-header"><Link href="/" className="new-year-back"><ArrowLeft size={16} /> Voltar para Orivexa AI</Link><Link href="/" className="workspace-logo"><span className="brand-mark"><img src="/orivexa-icon.png" alt="" /></span><span className="brand-wordmark">orivexa<span>.ai</span></span></Link></header><section className="new-year-hero"><div className="new-year-hero-copy"><span className="new-year-kicker"><Sparkles size={14} /> Especial de Ano Novo</span><h1>Gratidão pelo que passou. <span>Intenção para o que vem.</span></h1><p>Crie uma mensagem bonita para agradecer pelo ano vivido e receber o novo ciclo com esperança, presença e bons desejos.</p></div><div className="new-year-banner-slot"><span>Espaço reservado para banner do domínio especial</span><strong>ano-novo.orivexa-ai.pages.dev</strong><small>Você poderá substituir este espaço pelo banner oficial quando conectar o domínio pelo GitHub.</small></div></section><section className="new-year-workspace"><div className="new-year-form"><p className="eyebrow">Monte sua mensagem</p><h2>Um novo ano começa nas palavras.</h2><label>Nome ou destinatário<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Ana, minha família ou equipe" /></label><div className="new-year-fields"><label>Ano que passou<input value={oldYear} onChange={(event) => setOldYear(event.target.value)} inputMode="numeric" /></label><label>Novo ano<input value={newYear} onChange={(event) => setNewYear(event.target.value)} inputMode="numeric" /></label></div><button className="new-year-primary" onClick={generate}><Sparkles size={16} /> Gerar mensagem</button><ul><li><Check size={15} /> Texto pronto para compartilhar</li><li><Check size={15} /> Personalizado com os seus anos</li><li><Check size={15} /> Sem introduções artificiais</li></ul></div><article className="new-year-result"><div className="new-year-result-head"><div><span>Mensagem pronta</span><h2>Um brinde ao próximo capítulo</h2></div><button onClick={() => void copy()} aria-label="Copiar mensagem"><Copy size={17} /></button></div><p>{message}</p><button className="new-year-copy" onClick={() => void copy()}><Copy size={15} /> Copiar mensagem</button></article></section></main>;
+}

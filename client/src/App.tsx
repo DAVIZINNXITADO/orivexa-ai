@@ -9,6 +9,7 @@ import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Account from "./pages/Account";
 import Home from "./pages/Home";
+import NewYear from "./pages/NewYear";
 import Workspace from "./pages/Workspace";
 import Dashboard from "./pages/Dashboard";
 import { trackEvent } from "./lib/analytics";
@@ -24,6 +25,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/ano-novo" component={NewYear} />
       <Route path="/workspace" component={Workspace} />
       <Route path="/workspace/:toolId" component={Workspace} />
       <Route path="/dashboard" component={Dashboard} />
