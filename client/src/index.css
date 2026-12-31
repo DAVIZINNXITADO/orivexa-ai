@@ -791,3 +791,10 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .new-year-result-actions .new-year-copy { min-height:38px; justify-content:center; }
 .new-year-signup { box-shadow:0 14px 35px rgba(56,119,182,.07); }
 @media (max-width:720px) { .new-year-header { padding-top:18px; }.new-year-hero { margin-top:28px; }.new-year-banner-slot { min-height:180px; }.new-year-banner-slot strong { font-size:12px; }.new-year-hero-actions { width:100%; }.new-year-hero-actions .new-year-primary,.new-year-hero-actions .new-year-share { flex:1; min-width:0; padding:0 9px; font-size:10px; }.new-year-result-actions .new-year-copy { flex:1; } }
+/* A campanha não exibe mais o placeholder de domínio; o anúncio continua separado. */
+.new-year-page { display:flex; flex-direction:column; }
+.new-year-header,.new-year-ad { order:0; }
+.new-year-workspace { order:1; margin-top:32px; }
+.new-year-hero { order:2; grid-template-columns:1fr; max-width:900px; margin-top:28px; }
+.new-year-signup { order:3; }
+@media (max-width:720px) { .new-year-hero { margin-top:22px; } }
