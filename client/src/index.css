@@ -772,3 +772,22 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 
 .new-year-hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px; }.new-year-hero-actions .new-year-share { margin-top:0; }.new-year-signup { display:flex; align-items:center; justify-content:space-between; gap:22px; width:min(1080px,calc(100% - 32px)); margin:0 auto 38px; border:1px solid #c8e0fa; border-radius:18px; background:linear-gradient(110deg,#f1f8ff,#fff); padding:22px 26px; }.new-year-signup h2 { margin-top:7px; color:#294d74; font-size:clamp(20px,3vw,28px); letter-spacing:-.05em; }.new-year-signup p { max-width:650px; margin-top:7px; color:#7891aa; font-size:12px; line-height:1.6; }.new-year-signup .new-year-primary { flex:none; white-space:nowrap; text-decoration:none; }.new-year-workspace { scroll-margin-top:20px; }
 @media (max-width:720px) { .new-year-signup { align-items:flex-start; flex-direction:column; }.new-year-signup .new-year-primary { width:100%; justify-content:center; } }
+
+/* Acabamento visual da campanha de Ano Novo */
+.new-year-page { overflow-x:hidden; }
+.new-year-header { min-height:76px; }
+.new-year-ad { min-height:58px; border:1px solid rgba(104,166,225,.16); background:rgba(255,255,255,.68); }
+.new-year-hero { align-items:center; margin-top:48px; }
+.new-year-hero-copy { padding:12px 0; }
+.new-year-hero-actions { align-items:stretch; }
+.new-year-hero-actions .new-year-primary,.new-year-hero-actions .new-year-share { min-height:42px; margin:0; justify-content:center; }
+.new-year-hero-actions .new-year-share { padding:0 15px; }
+.new-year-banner-slot { display:flex; min-height:214px; flex-direction:column; align-items:center; justify-content:center; border:1px solid #c8e1f7; background:linear-gradient(145deg,#fff,#f0f7ff); box-shadow:0 16px 36px rgba(56,119,182,.08); }
+.new-year-banner-slot span { color:#6d9bc8; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.new-year-banner-slot strong { width:100%; margin:15px 0 10px; border:1px solid #d8e9f8; border-radius:10px; background:#fff; padding:12px 10px; color:#2f77bc; font-size:14px; letter-spacing:-.02em; }
+.new-year-banner-slot small { max-width:270px; color:#86a0ba; }
+.new-year-workspace { align-items:stretch; }
+.new-year-result-head button { width:36px; height:36px; flex:none; }
+.new-year-result-actions .new-year-copy { min-height:38px; justify-content:center; }
+.new-year-signup { box-shadow:0 14px 35px rgba(56,119,182,.07); }
+@media (max-width:720px) { .new-year-header { padding-top:18px; }.new-year-hero { margin-top:28px; }.new-year-banner-slot { min-height:180px; }.new-year-banner-slot strong { font-size:12px; }.new-year-hero-actions { width:100%; }.new-year-hero-actions .new-year-primary,.new-year-hero-actions .new-year-share { flex:1; min-width:0; padding:0 9px; font-size:10px; }.new-year-result-actions .new-year-copy { flex:1; } }
