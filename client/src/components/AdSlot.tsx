@@ -4,6 +4,7 @@ import { trackEvent } from "@/lib/analytics";
 type AdSlotProps = {
 	  format: "banner-mobile" | "banner-wide" | "widget" | "social";
   className?: string;
+  onVisibilityChange?: (visible: boolean) => void;
 };
 
 type AdConfig = {
@@ -42,7 +43,7 @@ const configs: Record<AdSlotProps["format"], AdConfig> = {
 	  },
 };
 
-export function AdSlot({ format, className = "" }: AdSlotProps) {
+export function AdSlot({ format, className = "", onVisibilityChange }: AdSlotProps) {
   const config = configs[format];
   const slotRef = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
@@ -77,6 +78,18 @@ export function AdSlot({ format, className = "" }: AdSlotProps) {
       slot.appendChild(script);
       setLoaded(true);
       trackEvent({ type: "ad_impression", format });
+      if (format === "social") {
+        const observer = new MutationObserver(() => {
+          const rendered = Boolean(slot.querySelector("iframe, img, object, embed, [data-ad], [id^=container-]"));
+          if (rendered) { onVisibilityChange?.(true); observer.disconnect(); }
+        });
+        observer.observe(slot, { childList: true, subtree: true });
+        window.setTimeout(() => {
+          const rendered = Boolean(slot.querySelector("iframe, img, object, embed, [data-ad], [id^=container-]"));
+          if (!rendered) onVisibilityChange?.(false);
+          observer.disconnect();
+        }, 3500);
+      } else onVisibilityChange?.(true);
     };
 
     if (!("IntersectionObserver" in window)) {
@@ -95,7 +108,7 @@ export function AdSlot({ format, className = "" }: AdSlotProps) {
     );
     observer.observe(slot);
     return () => observer.disconnect();
-  }, [config, loaded]);
+  }, [config, loaded, format, onVisibilityChange]);
 
   return (
     <aside className={`ad-slot ${format} ${className}`} aria-label="Publicidade">
