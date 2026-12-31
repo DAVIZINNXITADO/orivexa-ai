@@ -766,3 +766,6 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
 .workspace-password-result small { color:#4c91d0; font-size:10px; font-weight:800; letter-spacing:.1em; }
 .workspace-password-result strong { display:block; margin:16px 0; overflow-wrap:anywhere; color:#254f7a; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:clamp(22px,5vw,34px); letter-spacing:.08em; }
 .workspace-password-result p { margin-bottom:18px; color:#7b94ad; font-size:11px; line-height:1.5; }
+
+.new-year-ad { display:flex; min-height:50px; align-items:center; justify-content:center; width:min(1080px,calc(100% - 32px)); margin:4px auto 0; overflow:hidden; border-radius:12px; }.new-year-ad-bottom { margin-top:0; padding-bottom:50px; }.new-year-share { display:inline-flex; align-items:center; gap:8px; margin-top:20px; border:1px solid #c7def5; border-radius:10px; background:#fff; padding:10px 14px; color:#347fc7; font-size:11px; font-weight:800; cursor:pointer; }.new-year-result-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+@media (max-width:720px) { .new-year-ad { width:calc(100% - 24px); } .new-year-ad-bottom { padding-bottom:28px; } }
