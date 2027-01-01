@@ -1,0 +1,16 @@
+import { ArrowLeft, ArrowRight, CalendarDays, Cable, Check, Cloud, FileText, Gauge, Mail, Webhook } from "lucide-react";
+import { Link } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
+
+const integrations = [
+  { name: "Gmail", description: "Transforme e-mails em rascunhos, respostas e próximos passos.", icon: Mail, accent: "blue", status: "Em preparação" },
+  { name: "Google Calendar", description: "Organize reuniões, prazos e blocos de foco a partir do seu fluxo.", icon: CalendarDays, accent: "violet", status: "Em preparação" },
+  { name: "Google Drive", description: "Traga documentos e referências para criar com mais contexto.", icon: Cloud, accent: "cyan", status: "Em preparação" },
+  { name: "Webhooks e API", description: "Conecte ferramentas externas quando seu processo pedir automação.", icon: Webhook, accent: "amber", status: "Planejado" },
+];
+
+export default function Integrations() {
+  const { user, loading } = useAuth({ redirectOnUnauthenticated: true, redirectPath: "/login" });
+  if (loading || !user) return <main className="workspace-loading"><div><Cable size={22} /><p>Preparando suas integrações...</p></div></main>;
+  return <main className="integrations-page"><header className="integrations-header"><Link href="/workspace" className="workspace-logo"><span className="brand-mark"><img src="/orivexa-icon.png" alt="" /></span><span className="brand-wordmark">orivexa<span>.ai</span></span></Link><Link href="/workspace" className="integrations-back"><ArrowLeft size={15} /> Voltar ao workspace</Link></header><section className="integrations-hero"><div><p className="eyebrow">Ecossistema Orivexa</p><h1>Traga o seu trabalho<br /><span>para o mesmo fluxo.</span></h1><p>Integrações existem para reduzir troca de abas, não para adicionar complexidade. Escolha uma conexão e use a Orivexa onde o seu trabalho já acontece.</p></div><div className="integrations-hero-card"><Cable size={22} /><strong>Conexões seguras</strong><span>OAuth, escopos mínimos e controle por você.</span></div></section><section className="integrations-grid">{integrations.map(({ name, description, icon: Icon, accent, status }) => <article className="integration-card" key={name}><div className={`integration-icon ${accent}`}><Icon size={21} /></div><div className="integration-card-head"><div><h2>{name}</h2><span className="integration-status"><i /> {status}</span></div><Gauge size={17} /></div><p>{description}</p><button type="button" disabled><span>{status === "Em preparação" ? "Configuração em breve" : "Entrar na lista"}</span><ArrowRight size={14} /></button></article>)}</section><section className="integrations-principles"><div><p className="eyebrow">Como vamos conectar</p><h2>Integrações que respeitam seu contexto.</h2></div><div className="integrations-principle-list"><div><Check size={16} /><span><strong>Permissão clara</strong>Você escolhe o que a Orivexa pode acessar.</span></div><div><FileText size={16} /><span><strong>Sem segredo no navegador</strong>Tokens e credenciais ficam protegidos no backend.</span></div><div><Cable size={16} /><span><strong>Desconectar quando quiser</strong>Sem vínculo escondido ou integração irreversível.</span></div></div></section></main>;
+}

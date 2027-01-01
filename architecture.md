@@ -63,6 +63,8 @@ Wordmark “Orivexa” com o “i” tratado como uma faísca vertical; símbolo
 
 - `/` é uma landing page pública, com narrativa curta, prévia visual do produto, recursos, processo, planos e chamadas para ação.
 - `/workspace` é a área autenticada de trabalho: navegação lateral persistente, busca duplicada no topo e no catálogo, filtros por categoria, favoritos, créditos e geração real de IA.
+- O workspace adota um cockpit de criação com visão geral, atalhos para nova criação, salvos e integrações; o catálogo continua sendo uma camada do produto, não a única experiência.
+- `/workspace/integracoes` é uma área autenticada e noindex para conexões externas. Gmail, Google Calendar, Google Drive e webhooks permanecem com estado explícito de preparação até a implementação do OAuth e do armazenamento seguro de tokens no backend.
 - O login continua em `/login`; após autenticar, a conta aponta para o workspace. `/conta` permanece somente como alias de compatibilidade.
 
 ## Analytics e telemetria

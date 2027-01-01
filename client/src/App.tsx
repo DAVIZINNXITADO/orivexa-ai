@@ -17,6 +17,7 @@ import { trackEvent } from "./lib/analytics";
 import { useLocation } from "wouter";
 import Legal from "./pages/Legal";
 import SavedResults from "./pages/SavedResults";
+import Integrations from "./pages/Integrations";
 
 function Router() {
   const [location] = useLocation();
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/ano-novo" component={NewYear} />
       <Route path="/workspace" component={Workspace} />
       <Route path="/workspace/salvos" component={SavedResults} />
+      <Route path="/workspace/integracoes" component={Integrations} />
       <Route path="/workspace/:toolId" component={Workspace} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/analytics" component={Dashboard} />

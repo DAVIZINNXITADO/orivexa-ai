@@ -19,6 +19,8 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 - A geração de IA deve usar o backend real, sem respostas fictícias e sem chaves no frontend.
 - Conta acessível em `/conta`, com entrada/criação via provedores OAuth habilitados pela plataforma, perfil autenticado e logout. O produto não promete senha própria quando essa modalidade não está configurada.
 - Workspace autenticado em `/workspace` com menu lateral, busca, favoritos, categorias, indicador de créditos e catálogo de ferramentas; histórico e configurações podem permanecer sinalizados como próximos recursos.
+- O workspace deve evoluir como um cockpit premium: visão geral com atalhos, continuidade de trabalho, itens salvos, favoritos e uma central de integrações separada do catálogo.
+- Integrações como Gmail, Google Calendar, Google Drive e webhooks só podem aparecer como conectadas depois de OAuth, escopos mínimos, armazenamento seguro server-side e opção clara de desconectar; estados “em preparação” não podem simular conexão ativa.
 - Planos Gratuito, Pro e Premium com limites configuráveis; pagamentos reais permanecem desativados até aprovação e credenciais.
 - Área administrativa com proteção real por permissões, usuários, consumo, limites, ferramentas, anúncios e estatísticas.
 - Persistência preparada para usuários, perfis, planos, assinaturas, ferramentas, gerações, créditos, consumo de API, configurações e logs administrativos.
