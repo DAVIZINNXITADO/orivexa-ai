@@ -832,3 +832,7 @@ a { transition: color 180ms ease, border-color 180ms ease, background 180ms ease
   .cookie-consent { display: block; width: calc(100% - 20px); max-height: min(88vh, 520px); padding: 17px; }
   .cookie-actions { max-width: none; margin-top: 16px; }
 }
+
+/* Setas permanecem depois do texto, na mesma linha */
+.button-link, .landing-feature-card a, .landing-new-year-link, .new-year-primary, .new-year-copy, .workspace-tool-action { flex-wrap: nowrap; white-space: nowrap; }
+.button-link > svg, .landing-feature-card a > svg, .landing-new-year-link > svg, .new-year-primary > svg, .new-year-copy > svg, .workspace-tool-action > svg { flex: 0 0 auto; align-self: center; }
