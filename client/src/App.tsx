@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import CookieConsent from "./components/CookieConsent";
 import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Account from "./pages/Account";
@@ -14,6 +15,8 @@ import Workspace from "./pages/Workspace";
 import Dashboard from "./pages/Dashboard";
 import { trackEvent } from "./lib/analytics";
 import { useLocation } from "wouter";
+import Legal from "./pages/Legal";
+import SavedResults from "./pages/SavedResults";
 
 function Router() {
   const [location] = useLocation();
@@ -27,11 +30,16 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/ano-novo" component={NewYear} />
       <Route path="/workspace" component={Workspace} />
+      <Route path="/workspace/salvos" component={SavedResults} />
       <Route path="/workspace/:toolId" component={Workspace} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/analytics" component={Dashboard} />
       <Route path="/login" component={Account} />
       <Route path="/conta" component={Account} />
+      <Route path="/privacidade"><Legal kind="privacidade" /></Route>
+      <Route path="/termos"><Legal kind="termos" /></Route>
+      <Route path="/cookies"><Legal kind="cookies" /></Route>
+      <Route path="/seguranca"><Legal kind="seguranca" /></Route>
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -50,6 +58,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <CookieConsent />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

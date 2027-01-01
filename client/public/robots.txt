@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /workspace
+Disallow: /dashboard
+Disallow: /analytics
+Disallow: /api/
+Sitemap: https://orivexa-ai.pages.dev/sitemap.xml
