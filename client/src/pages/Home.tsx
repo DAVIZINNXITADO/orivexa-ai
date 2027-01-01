@@ -153,7 +153,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="landing-footer"><div className="landing-container landing-footer-inner"><Logo compact /><p>© 2027 Orivexa AI. Feito para transformar intenção em movimento.</p><div><a href="#planos">Planos</a><a href="#recursos">Recursos</a><Link href={workspacePath}>{user ? "Workspace" : "Minha conta"}</Link><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos</Link><Link href="/cookies">Cookies</Link><Link href="/seguranca">Segurança</Link></div></div></footer>
+      <footer className="landing-footer"><div className="landing-container landing-footer-inner"><div className="landing-footer-brand"><Logo /><p>Ferramentas práticas para transformar ideias em próximos passos.</p><small>© 2027 Orivexa AI</small></div><nav className="landing-footer-links" aria-label="Explorar"><strong>Explorar</strong><a href="#recursos">Recursos</a><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><Link href={workspacePath}>{user ? "Workspace" : "Entrar"}</Link></nav><nav className="landing-footer-links" aria-label="Informações"><strong>Informações</strong><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos de uso</Link><Link href="/cookies">Cookies</Link><Link href="/seguranca">Segurança</Link></nav></div></footer>
     </div>
   );
 }
