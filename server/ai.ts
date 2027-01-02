@@ -4,7 +4,7 @@ import { ENV } from "./_core/env";
 const MODEL = "llama-3.1-8b-instant";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 const REQUEST_TIMEOUT_MS = 45_000;
-const CURRENT_YEAR = 2026;
+const CURRENT_YEAR = 2027;
 
 const TOOL_INSTRUCTIONS: Record<string, string> = {
   legendas: "Escreva legendas para Instagram com gancho inicial, desenvolvimento natural e uma chamada para ação adequada. Ofereça uma única versão bem acabada.",
@@ -84,7 +84,7 @@ export async function generateToolContent(input: {
 
   try {
     const response = await callGroq(
-      `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Estamos em ${CURRENT_YEAR}. Responda em português do Brasil. Não use 2025 ou anos anteriores como se fossem atuais. Não invente dados, clientes, estatísticas ou especificações. Entregue somente o conteúdo final, sem introduções como "aqui estão", sem despedidas, sem markdown, sem asteriscos e sem rótulos como OPÇÃO 1, OPÇÃO 2 ou "Resultado"; a interface adicionará os botões. ${instruction}`,
+      `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Estamos em ${CURRENT_YEAR}. Responda em português do Brasil e nunca trate anos anteriores como o ano atual. Leia todos os campos nomeados do pedido e não ignore detalhes, tamanho, idioma, público ou formato. Se um campo estiver vazio, não invente informação: faça uma escolha neutra e explícita. Entregue somente o conteúdo final, sem introduções como "aqui estão", sem despedidas, sem markdown, sem asteriscos e sem rótulos como OPÇÃO 1, OPÇÃO 2 ou "Resultado"; a interface adicionará os botões. Use linguagem natural e variedade real entre alternativas. ${instruction}`,
       `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}`,
     );
 

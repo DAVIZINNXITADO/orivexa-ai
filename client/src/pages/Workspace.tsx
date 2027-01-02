@@ -13,6 +13,7 @@ import {
 	  ChevronRight,
 	  Copy,
 	  Download,
+  ExternalLink,
 	  Feather,
   FileText,
 	  Grid2X2,
@@ -29,6 +30,7 @@ import {
   ShieldCheck,
   Timer,
   Search,
+  Share2,
   Settings2,
   Sparkles,
   Target,
@@ -59,7 +61,7 @@ const tools: Tool[] = [
   { id: "contador-palavras", name: "Contador de palavras", description: "Veja palavras, caracteres, frases e tempo estimado de leitura.", category: "Produtividade", icon: FileText, accent: "blue", fields: ["Cole ou escreva seu texto"], badge: "Mais rápido" },
   { id: "gerador-senhas", name: "Gerador de senhas", description: "Crie senhas fortes e personalizáveis para suas contas.", category: "Produtividade", icon: ShieldCheck, accent: "green", fields: ["Tamanho da senha", "Incluir símbolos?", "Incluir números?"], badge: "Mais útil" },
   { id: "tradutor", name: "Tradutor de textos", description: "Traduza textos preservando o sentido e o tom da mensagem.", category: "Conteúdo", icon: Languages, accent: "cyan", fields: ["Texto para traduzir", "Idioma de destino"], badge: "Para criar" },
-  { id: "contagem-regressiva", name: "Contagem regressiva", description: "Descubra quanto falta para uma data ou quanto tempo já passou.", category: "Produtividade", icon: Timer, accent: "violet", fields: ["Data e hora de referência", "Nome do evento"], badge: "Ao vivo" },
+  { id: "contagem-regressiva", name: "Contagem regressiva", description: "Descubra quanto falta para uma data ou quanto tempo já passou.", category: "Produtividade", icon: Timer, accent: "violet", fields: ["Data e hora de referência", "Nome do evento", "Cor principal", "Estilo da página"], badge: "Ao vivo" },
 ];
 
 const categories = ["Tudo", "Conteúdo", "Negócios", "Produtividade"];
@@ -98,6 +100,16 @@ function qrCodeUrl(value: string, color: string) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodedValue}&color=${encodedColor}&qzone=2`;
 }
 
+function countdownShareUrl(values: Record<string, string>) {
+  const params = new URLSearchParams({
+    data: values["Data e hora de referência"] ?? "",
+    titulo: values["Nome do evento"]?.trim() || "Meu evento",
+    cor: values["Cor principal"] || "#287be8",
+    layout: values["Estilo da página"] || "Aurora",
+  });
+  return `${window.location.origin}/cronometro?${params.toString()}`;
+}
+
 function parseInstagramResult(text: string): InstagramResult {
   const clean = text.replace(/\r/g, '').trim();
   const titleMatch = clean.match(/(?:^|\n)\s*(?:TÍTULO|TITULO|GANCHO)\s*:\s*(.*?)(?=\n|$)/i);
@@ -108,7 +120,7 @@ function parseInstagramResult(text: string): InstagramResult {
 }
 
 function cleanGeneratedText(text: string) {
-  return text.replace(/\*{1,3}|_{2,3}|`{1,3}/g, '').replace(/^\s*#{1,6}\s*/gm, '').replace(/^\s*[-•]\s*/gm, '').replace(/^\s*(?:aqui estão|a seguir|claro,|com base no que você pediu)[^\n]*\n?/gim, '').replace(/^\s*\([^\n()]{2,32}\)\s*$/gm, '').replace(/\b2025\b/g, '2026').replace(/\n{3,}/g, '\n\n').trim();
+  return text.replace(/\*{1,3}|_{2,3}|`{1,3}/g, '').replace(/^\s*#{1,6}\s*/gm, '').replace(/^\s*[-•]\s*/gm, '').replace(/^\s*(?:aqui estão|a seguir|claro,|com base no que você pediu)[^\n]*\n?/gim, '').replace(/^\s*\([^\n()]{2,32}\)\s*$/gm, '').replace(/\b2025\b|\b2026\b/g, '2027').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, label: string) => void }) {
@@ -131,6 +143,8 @@ function ResultBlocks({ text, onCopy }: { text: string; onCopy: (text: string, l
 
 function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose: () => void; onCreditsUsed: (amount: number) => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
+  const [advancedValues, setAdvancedValues] = useState<Record<string, string>>({});
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [result, setResult] = useState<GenerationResult | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState('');
@@ -139,6 +153,8 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
 	  const Icon = tool.icon;
 	  const isInstagram = tool.id === 'legendas';
 	  const isQRCode = tool.id === 'qrcode';
+  const isCountdown = tool.id === 'contagem-regressiva';
+  const supportsAdvanced = !['qrcode', 'contador-palavras', 'gerador-senhas', 'contagem-regressiva'].includes(tool.id);
 
   useEffect(() => {
     if (tool.id !== 'contagem-regressiva' || !countdownTarget) return;
@@ -218,13 +234,15 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
 
 	        return;
 	      }
-	      const request = isInstagram
+	      const labeledAnswers = tool.fields.map((field, index) => `${field}: ${answers[index] || 'Não informado'}`).join('\n');
+      const advancedContext = Object.entries(advancedValues).filter(([, value]) => value.trim()).map(([key, value]) => `${key}: ${value}`).join('\n');
+      const request = isInstagram
         ? {
             toolId: tool.id,
             prompt: `Título ou gancho: ${answers[0]}\nTema e proposta do post: ${answers[1]}\nTamanho desejado: ${answers[2]}`,
-            context: 'Entregue obrigatoriamente neste formato, sem texto antes: TÍTULO: [um título curto e forte]\nLEGENDA: [a legenda completa]. Não use markdown nos marcadores.',
+            context: `Entregue obrigatoriamente neste formato, sem texto antes: TÍTULO: [um título curto e forte]\nLEGENDA: [a legenda completa]. Não use markdown nos marcadores.\n\n${labeledAnswers}\n${advancedContext}`,
           }
-        : { toolId: tool.id, prompt: answers[0], context: answers.slice(1).filter(Boolean).join('\n') };
+        : { toolId: tool.id, prompt: answers[0], context: `${labeledAnswers}\n${advancedContext}` };
 	      const data = await generateTool(request);
 	      setResult(isInstagram ? parseInstagramResult(data.text ?? '') : data.text ?? '');
 	      trackEvent({ type: "generation_success", toolId: tool.id, tokens: data.usage?.total_tokens, model: data.model });
@@ -239,6 +257,18 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
   const copyText = async (text: string, label: string) => {
     await navigator.clipboard.writeText(text);
     toast.success(`${label} copiado`);
+  };
+
+  const shareText = async (title: string, text: string, url: string) => {
+    try {
+      const canShare = typeof navigator.share === 'function';
+      if (canShare) await navigator.share({ title, text, url });
+      else await navigator.clipboard.writeText(`${text}\n${url}`);
+      toast.success(canShare ? 'Compartilhamento aberto' : 'Mensagem de compartilhamento copiada');
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'AbortError') return;
+      toast.error('Não foi possível compartilhar agora.');
+    }
   };
 
   const saveResult = async () => {
@@ -280,12 +310,12 @@ function GenerationPanel({ tool, onClose, onCreditsUsed }: { tool: Tool; onClose
       </div>
       {result ? <div className="workspace-result">
         <div className="workspace-result-hero"><div className="workspace-result-orb"><Sparkles size={20} /></div><div><p className="workspace-tool-category">Resultado pronto</p><h3>{isInstagram ? 'Sua legenda está pronta para publicar' : 'Seu resultado'}</h3><span>Revise, copie e salve para usar quando quiser.</span></div></div>
-	        {typeof result === 'string' ? tool.id === 'gerador-senhas' && generatedPassword ? <div className="workspace-password-result"><small>SENHA GERADA</small><strong>{generatedPassword}</strong><p>Copie somente a senha. As configurações ficam separadas para você consultar quando precisar.</p><Button className="primary-button" onClick={() => void copyText(generatedPassword, 'Senha')}><Copy size={16} /> Copiar somente a senha</Button></div> : <ResultBlocks text={result} onCopy={copyText} /> : qrResult ? <div className="qrcode-result-card"><div className="qrcode-preview"><img src={qrResult.url} alt="QR Code gerado" /></div><div className="qrcode-result-copy"><small>QR CODE PRONTO</small><h4>Seu código foi gerado</h4><p>{qrResult.value}</p><span>Cor escolhida: <i style={{ backgroundColor: qrResult.color }} /> {qrResult.color.toUpperCase()}</span><div className="qrcode-result-actions"><Button className="primary-button" onClick={() => void downloadQRCode(qrResult.url)}><Download size={16} /> Baixar PNG</Button><Button variant="outline" className="outline-button" onClick={() => void copyText(qrResult.value, 'Conteúdo')}><Copy size={16} /> Copiar conteúdo</Button></div></div></div> : <div className="instagram-result-grid">
+	        {typeof result === 'string' ? tool.id === 'gerador-senhas' && generatedPassword ? <div className="workspace-password-result"><small>SENHA GERADA</small><strong>{generatedPassword}</strong><p>Copie somente a senha. As configurações ficam separadas para você consultar quando precisar.</p><Button className="primary-button" onClick={() => void copyText(generatedPassword, 'Senha')}><Copy size={16} /> Copiar somente a senha</Button></div> : <ResultBlocks text={result} onCopy={copyText} /> : qrResult ? <div className="qrcode-result-card"><div className="qrcode-preview"><img src={qrResult.url} alt="QR Code gerado" /></div><div className="qrcode-result-copy"><small>QR CODE PRONTO</small><h4>Seu código foi gerado</h4><p>{qrResult.value}</p><label className="qrcode-color-control"><span>Mudar cor do QR Code</span><input type="color" value={qrResult.color} onChange={(event) => setResult({ ...qrResult, color: event.target.value, url: qrCodeUrl(qrResult.value, event.target.value) })} /></label><span>Cor escolhida: <i style={{ backgroundColor: qrResult.color }} /> {qrResult.color.toUpperCase()}</span><div className="qrcode-result-actions"><Button className="primary-button" onClick={() => void downloadQRCode(qrResult.url)}><Download size={16} /> Baixar PNG</Button><Button variant="outline" className="outline-button" onClick={() => void copyText(qrResult.value, 'Conteúdo')}><Copy size={16} /> Copiar conteúdo</Button><Button variant="outline" className="outline-button" onClick={() => void shareText('Meu QR Code no Orivexa AI', 'Fiz este QR Code no Orivexa AI. Crie o seu também:', `${window.location.origin}/workspace/qrcode`)}><Share2 size={16} /> Compartilhar</Button></div></div></div> : <div className="instagram-result-grid">
 	          <section className="instagram-result-card"><div className="instagram-result-card-head"><div><small>TÍTULO DO POST</small><h4>{instagramResult!.title}</h4></div><Button variant="ghost" size="icon" onClick={() => void copyText(instagramResult!.title, 'Título')} aria-label="Copiar título"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(instagramResult!.title, 'Título')}><Copy size={14} /> Copiar título</button></section>
 	          <section className="instagram-result-card instagram-caption-card"><div className="instagram-result-card-head"><div><small>LEGENDA</small><p>{instagramResult!.caption}</p></div><Button variant="ghost" size="icon" onClick={() => void copyText(instagramResult!.caption, 'Legenda')} aria-label="Copiar legenda"><Copy size={16} /></Button></div><button className="instagram-copy-link" onClick={() => void copyText(instagramResult!.caption, 'Legenda')}><Copy size={14} /> Copiar legenda</button></section>
         </div>}
-        <div className="workspace-result-actions"><Button className={`workspace-save-button ${saved ? 'saved' : ''}`} onClick={() => void saveResult()} disabled={saved}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Salvo na conta' : 'Salvar na conta'}</Button>{instagramResult && <Button variant="outline" className="outline-button" onClick={() => void copyText(`${instagramResult.title}\n\n${instagramResult.caption}`, 'Título e legenda')}><Copy size={16} /> Copiar tudo</Button>}<Button variant="ghost" onClick={() => setResult(null)}>Gerar novamente</Button></div>
-	    </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>{isQRCode ? `Este gerador consome ${tool.cost} créditos por código criado.` : 'Preencha os detalhes e a Orivexa prepara um conteúdo pronto para editar e publicar.'}</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{tool.id === 'gerador-senhas' && index === 0 ? <Input required type="number" min={8} max={64} value={values[field] ?? '16'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Entre 8 e 64" /> : tool.id === 'gerador-senhas' && index > 0 ? <div className="workspace-choice-row">{['Sim', 'Não'].map((choice) => <button type="button" key={choice} className={values[field] === choice ? 'active' : ''} onClick={() => setValues({ ...values, [field]: choice })}>{choice}</button>)}</div> : tool.id === 'tradutor' && index === 1 ? <select required className="workspace-select" value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })}><option value="">Escolha o idioma de destino</option><option>Português (Brasil)</option><option>Inglês</option><option>Espanhol</option><option>Francês</option><option>Italiano</option><option>Alemão</option><option>Japonês</option><option>Coreano</option></select> : index === 0 && tool.id === 'contagem-regressiva' ? <input required type="datetime-local" value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /> : index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : isQRCode ? 'Ex.: https://orivexa-ai.pages.dev' : 'Escreva com suas palavras...'} /> : isQRCode ? <input className="workspace-color-input" type="color" value={values[field] ?? '#000000'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} aria-label="Escolher cor do QR Code" /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> {isQRCode ? 'Gerando...' : 'Gerando...'}</> : <><WandSparkles size={16} /> {isQRCode ? `Gerar QR Code (${tool.cost} créditos)` : 'Gerar com IA'}</>}</Button></div></form>}
+        <div className="workspace-result-actions"><Button className={`workspace-save-button ${saved ? 'saved' : ''}`} onClick={() => void saveResult()} disabled={saved}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Salvo na conta' : 'Salvar na conta'}</Button>{instagramResult && <Button variant="outline" className="outline-button" onClick={() => void copyText(`${instagramResult.title}\n\n${instagramResult.caption}`, 'Título e legenda')}><Copy size={16} /> Copiar tudo</Button>}{isCountdown && <><Button variant="outline" className="outline-button" onClick={() => void shareText('Minha contagem regressiva no Orivexa AI', 'Criei uma contagem regressiva personalizada no Orivexa AI:', countdownShareUrl(values))}><Share2 size={16} /> Compartilhar página</Button><Button variant="ghost" onClick={() => window.open(countdownShareUrl(values), '_blank', 'noopener,noreferrer')}><ExternalLink size={16} /> Abrir página</Button></>}<Button variant="ghost" onClick={() => setResult(null)}>Gerar novamente</Button></div>
+	    </div> : <form onSubmit={submit} className="workspace-generation-form"><div className="workspace-form-intro"><span className="workspace-form-step">01</span><p>{isQRCode ? `Este gerador consome ${tool.cost} créditos por código criado.` : isCountdown ? 'Crie um cronômetro visual, escolha o tema e compartilhe uma página pronta.' : 'Preencha o contexto principal e, se quiser, refine o resultado com opções avançadas.'}</p></div>{tool.fields.map((field, index) => <label key={field}><span><b>0{index + 1}</b>{field}</span>{tool.id === 'gerador-senhas' && index === 0 ? <Input required type="number" min={8} max={64} value={values[field] ?? '16'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder="Entre 8 e 64" /> : tool.id === 'gerador-senhas' && index > 0 ? <div className="workspace-choice-row">{['Sim', 'Não'].map((choice) => <button type="button" key={choice} className={values[field] === choice ? 'active' : ''} onClick={() => setValues({ ...values, [field]: choice })}>{choice}</button>)}</div> : tool.id === 'tradutor' && index === 1 ? <select required className="workspace-select" value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })}><option value="">Escolha o idioma de destino</option><option>Português (Brasil)</option><option>Inglês</option><option>Espanhol</option><option>Francês</option><option>Italiano</option><option>Alemão</option><option>Japonês</option><option>Coreano</option></select> : isCountdown && index === 0 ? <input required type="datetime-local" value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} /> : isCountdown && index === 2 ? <input className="workspace-color-input" type="color" value={values[field] ?? '#287be8'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} aria-label="Escolher cor da contagem regressiva" /> : isCountdown && index === 3 ? <select className="workspace-select" value={values[field] ?? 'Aurora'} onChange={(event) => setValues({ ...values, [field]: event.target.value })}><option>Aurora</option><option>Minimalista</option><option>Contraste</option></select> : index === 0 ? <textarea required rows={4} value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && index === 0 ? 'Ex.: 5 hábitos para trabalhar melhor' : isQRCode ? 'Ex.: https://orivexa-ai.pages.dev' : 'Escreva com suas palavras...'} /> : isQRCode ? <input className="workspace-color-input" type="color" value={values[field] ?? '#000000'} onChange={(event) => setValues({ ...values, [field]: event.target.value })} aria-label="Escolher cor do QR Code" /> : <Input required value={values[field] ?? ''} onChange={(event) => setValues({ ...values, [field]: event.target.value })} placeholder={isInstagram && field === 'Tamanho da legenda' ? 'Ex.: curta, média ou até 1.000 caracteres' : 'Digite aqui'} />}</label>)}{supportsAdvanced && <section className="workspace-advanced-options"><button type="button" className="workspace-advanced-toggle" onClick={() => setAdvancedOpen((open) => !open)}><Settings2 size={15} /><span>Opções avançadas</span><small>opcionais</small><ChevronRight size={15} className={advancedOpen ? 'open' : ''} /></button>{advancedOpen && <div className="workspace-advanced-grid"><label>Tom<select value={advancedValues.Tom ?? ''} onChange={(event) => setAdvancedValues({ ...advancedValues, Tom: event.target.value })}><option value="">Escolher tom</option><option>Direto e objetivo</option><option>Leve e descontraído</option><option>Profissional</option><option>Inspirador</option></select></label><label>Público<select value={advancedValues.Público ?? ''} onChange={(event) => setAdvancedValues({ ...advancedValues, Público: event.target.value })}><option value="">Escolher público</option><option>Iniciantes</option><option>Clientes em potencial</option><option>Seguidores</option><option>Equipe interna</option></select></label><label>Formato<select value={advancedValues.Formato ?? ''} onChange={(event) => setAdvancedValues({ ...advancedValues, Formato: event.target.value })}><option value="">Escolher formato</option><option>Prático e escaneável</option><option>Criativo e diferente</option><option>Premium e refinado</option><option>Com exemplos</option></select></label></div>}</section>}{supportsAdvanced && <div className="workspace-connector-note"><Cable size={15} /><span><strong>Contexto conectado</strong> nenhum conector ativo nesta sessão</span><Link href="/workspace/integracoes">Ver conectores recomendados <ArrowRight size={13} /></Link></div>}{error && <p className="workspace-error">{error}</p>}<div className="workspace-panel-actions"><Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button><Button type="submit" className="primary-button" disabled={isPending}>{isPending ? <><Loader2 size={16} className="animate-spin" /> {isQRCode ? 'Gerando...' : 'Gerando...'}</> : <><WandSparkles size={16} /> {isQRCode ? `Gerar QR Code (${tool.cost} créditos)` : 'Gerar com IA'}</>}</Button></div></form>}
     </div>
   </div>;
 }

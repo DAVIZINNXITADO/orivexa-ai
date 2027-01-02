@@ -2,7 +2,7 @@ const SUPABASE_URL = "https://fihgpapmdlyhuokmfrez.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7ViQoU8Kw6J7WzDtClOcLg_3aF_xgmM";
 const CLOUDFLARE_ACCOUNT_ID = "3a19421a079f911a96ee70187026037d";
 const MODEL = "@cf/zai-org/glm-4.7-flash";
-const CURRENT_YEAR = 2026;
+const CURRENT_YEAR = 2027;
 
 const TOOL_INSTRUCTIONS: Record<string, string> = {
 	  legendas: "Crie 3 opções de legenda para Instagram, cada uma com título/gancho, legenda completa e chamada para ação.",
@@ -75,7 +75,7 @@ async function generate(input: GenerateInput, env: Env) {
   const headers = { "content-type": "application/json", authorization: `Bearer ${env.CF_AI_API_TOKEN}` };
   const requestBody = {
       messages: [
-	        { role: "system", content: `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Estamos em ${CURRENT_YEAR}. Responda em português do Brasil e nunca trate 2025 ou anos anteriores como o ano atual. Não invente dados, clientes, estatísticas ou especificações. Entregue conteúdo final pronto para copiar, sem introduções como aqui estão, sem despedidas, sem markdown, asteriscos, hashtags, cercas de código, caracteres decorativos ou rótulos como OPÇÃO 1, OPÇÃO 2 e Resultado; a interface cria os blocos e botões. Use títulos curtos e blocos separados por linhas. ${instruction}` },
+        { role: "system", content: `Você é a Orivexa AI, uma assistente brasileira prática, criativa e confiável. Estamos em ${CURRENT_YEAR}. Responda em português do Brasil e nunca trate anos anteriores como o ano atual. Leia todos os campos nomeados do pedido e não ignore detalhes, tamanho, idioma, público ou formato. Se um campo estiver vazio, não invente informação: faça uma escolha neutra e explícita. Entregue conteúdo final pronto para copiar, sem introduções como aqui estão, sem despedidas, sem markdown, asteriscos, hashtags, cercas de código, caracteres decorativos ou rótulos como OPÇÃO 1, OPÇÃO 2 e Resultado; a interface cria os blocos e botões. Use títulos curtos, linguagem natural, variedade real entre alternativas e blocos separados por linhas. ${instruction}` },
         { role: "user", content: `Pedido principal:\n${prompt}${context ? `\n\nContexto adicional:\n${context}` : ""}` },
       ],
       temperature: 0.7,

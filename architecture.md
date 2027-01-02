@@ -66,6 +66,9 @@ Wordmark “Orivexa” com o “i” tratado como uma faísca vertical; símbolo
 - O workspace adota um cockpit de criação com visão geral, atalhos para nova criação, salvos e integrações; o catálogo continua sendo uma camada do produto, não a única experiência.
 - `/workspace/integracoes` é uma área autenticada e noindex para conexões externas. Gmail, Google Calendar, Google Drive e webhooks permanecem com estado explícito de preparação até a implementação do OAuth e do armazenamento seguro de tokens no backend.
 - O login continua em `/login`; após autenticar, a conta aponta para o workspace. `/conta` permanece somente como alias de compatibilidade.
+- O `GenerationPanel` usa campos essenciais rotulados, um conjunto reutilizável de opções avançadas opcionais (tom, público e formato) e uma nota de capacidades de conectores; nenhum conector é considerado ativo enquanto OAuth e armazenamento server-side não existirem.
+- `/cronometro` é uma página pública compartilhável orientada por query params de apresentação (`data`, `titulo`, `cor` e `layout`). O relógio é calculado no cliente, sem IA, e pode ser aberto ou compartilhado a partir da ferramenta autenticada.
+- O resultado do QR Code permanece local e controlável: permite recalcular o PNG com outra cor e usa Web Share/cópia como fallback para uma mensagem promocional que aponta para a ferramenta Orivexa.
 
 ## Analytics e telemetria
 - `client/src/lib/analytics.ts` define o contrato de eventos (`page_view`, `tool_open`, `generation_success`, `generation_error`, `credit_spend` e `ad_impression`), retenção local limitada e exportação CSV.

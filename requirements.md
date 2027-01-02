@@ -46,3 +46,7 @@ Construir uma plataforma SaaS brasileira de ferramentas de inteligência artific
 - Eventos atuais são coletados de ações reais no navegador e mantidos localmente com retenção limitada; prompts, respostas e dados pessoais não entram no payload de telemetria.
 - CTR, CPR, RPM, receita e métricas consolidadas entre dispositivos devem aparecer como indisponíveis até existir integração autorizada com a API do provedor de anúncios e uma fonte persistente server-side.
 - O workspace deve oferecer acesso visível ao Analytics, sem alterar a separação entre landing pública e área autenticada.
+- Cada ferramenta deve apresentar uma experiência ampla e consistente, com campos essenciais, opções avançadas opcionais e contexto rotulado para reduzir respostas genéricas ou desconectadas.
+- Ferramentas de IA devem receber tom, público e formato opcionais quando aplicável; conectores recomendados podem ser descobertos no fluxo, mas não devem ser tratados como conectados sem OAuth e backend seguro.
+- O QR Code deve permitir mudar a cor após a geração, baixar o PNG e compartilhar uma mensagem promocional honesta com link para a ferramenta Orivexa.
+- A contagem regressiva deve gerar uma página pública compartilhável com evento, data, cor, layout e contagem ao vivo; o cálculo permanece local e determinístico, sem depender da IA.

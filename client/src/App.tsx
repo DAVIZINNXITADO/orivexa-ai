@@ -18,6 +18,7 @@ import { useLocation } from "wouter";
 import Legal from "./pages/Legal";
 import SavedResults from "./pages/SavedResults";
 import Integrations from "./pages/Integrations";
+import CountdownPage from "./pages/CountdownPage";
 
 function Router() {
   const [location] = useLocation();
@@ -30,6 +31,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/ano-novo" component={NewYear} />
+      <Route path="/cronometro" component={CountdownPage} />
       <Route path="/workspace" component={Workspace} />
       <Route path="/workspace/salvos" component={SavedResults} />
       <Route path="/workspace/integracoes" component={Integrations} />
